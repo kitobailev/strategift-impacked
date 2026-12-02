@@ -14,6 +14,21 @@ var CHARACTERS = [
   { id: 'nick',   name: 'NICK',   hair: 'bald',  pal: { skin: '#d89c70', skinD: '#b07848', shirt: '#2a3f8f', shirtD: '#1c2a63', pants: '#5a4630', pantsD: '#3e2f20' }, hat: HAT_RED },
   { id: 'jane',   name: 'JANE',   hair: 'long',  pal: { hair: '#6a3a22', shirt: '#a8a0e8', shirtD: '#7468b8' }, hat: HAT_RED }
 ];
+// Everyone's actual Christmas lunch order: [starter, main, dessert]. Shown as a menu card on the hero select screen.
+var SOUP = 'BUTTERNUT SQUASH & SPICED PUMPKIN SOUP', GOATS = 'GLAZED GOATS CHEESE', TURKEY = 'HAND-CARVED TURKEY BREAST',
+    ROAST = 'ROOT VEGETABLE, CRANBERRY & NUT ROAST', TORTE = 'DARK CHOCOLATE TORTE', CRUMBLE = 'BRAMLEY APPLE, PLUM & CRANBERRY CRUMBLE';
+var LUNCH = {
+  peter:   ['PRAWN COCKTAIL', 'PORCHETTA', TORTE],
+  nick:    [GOATS, TURKEY, 'CHRISTMAS PUDDING'],
+  deepa:   [SOUP, ROAST, TORTE],
+  heather: [GOATS, ROAST, TORTE],
+  kay:     [SOUP, TURKEY, 'SICILIAN LEMON TART'],
+  anita:   [SOUP, TURKEY, CRUMBLE],
+  andrew:  [SOUP, TURKEY, CRUMBLE],
+  keith:   [SOUP, TURKEY, CRUMBLE],
+  helen:   [SOUP, ROAST, CRUMBLE],
+  jane:    [GOATS, TURKEY, CRUMBLE]
+};
 CHARACTERS.sort(function (a, b) { return a.name.localeCompare(b.name); });          // the select screen shows them A to Z
 
 // Per-character quirks. Nick plays everything at double speed.
