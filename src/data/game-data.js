@@ -21,16 +21,32 @@ var CHARACTER_SPEED = { nick: 2 };
 var CHARACTER_TAGLINE = { nick: 'HYPER MODE: 2X GAME SPEED!' };
 
 // Order follows the brief + addenda. `clue` is filled in as each level is designed.
-var LEVELS = [
-  { id: 'retail',     name: 'RETAIL',                  blurb: 'THE HIGH STREET',        clue: 'MAGIC WAND' },
-  { id: 'marketing',  name: 'MARKETING & FUNDRAISING', blurb: 'THE SANTA DASH',         clue: "PHILANTHROPIST'S NUMBER" },
-  { id: 'research',   name: 'RESEARCH',                blurb: 'THE CONFIDENCE INTERVAL LAB', clue: 'CURE FOR HEART DISEASE' },
-  { id: 'health',     name: 'HEALTH',                blurb: 'THE HOSPITAL CORRIDOR',  clue: 'FINAL STRATEGY' },
-  { id: 'people',     name: 'PEOPLE (POD)',            blurb: 'THE HR PORTAL',          clue: 'HOLIDAY APPROVED' },
-  { id: 'technology', name: 'TECHNOLOGY',              blurb: 'THE PHISHING LURE',      clue: 'A WORKING LAPTOP' },
-  { id: 'finance',    name: 'FINANCE, RISK & LEGAL',   blurb: 'THE BASEMENT ARCHIVE',   clue: 'HIGH-LEVEL PLAN SIGN-OFF' },
-  { id: 'boardroom',  name: 'THE EXECUTIVE GROUP',     blurb: 'THE MEETING NEVER ENDS', clue: null }
+var LEVELS = [   // `intro` is the story card shown when the level starts
+  { id: 'retail',     name: 'RETAIL',                  blurb: 'THE HIGH STREET',        clue: 'MAGIC WAND',
+    intro: 'Times are tough on the high street, but Christmas could give us a welcome lift. Reach the end of the road, dodging delivery drivers and flat-pack boxes along the way.' },
+  { id: 'marketing',  name: 'MARKETING & FUNDRAISING', blurb: 'THE SANTA DASH',         clue: "PHILANTHROPIST'S NUMBER",
+    intro: "You've signed up to run the marathon this year, but the route is busy and the fundraising doesn't stop at the finish line." },
+  { id: 'research',   name: 'RESEARCH',                blurb: 'THE CONFIDENCE INTERVAL LAB', clue: 'CURE FOR HEART DISEASE',
+    intro: "Science never stops, and the labs are busy. Keep an eye out for researchers chasing funding, and make sure you don't get caught in their questions." },
+  { id: 'health',     name: 'HEALTH',                blurb: 'THE HOSPITAL CORRIDOR',  clue: 'FINAL STRATEGY',
+    intro: 'The health strategy is being written at speed, and it has to be right. Watch out for endless requests for rewrites, and see if you can get the final version finished.' },
+  { id: 'people',     name: 'PEOPLE (POD)',            blurb: 'THE HR PORTAL',          clue: 'HOLIDAY APPROVED',
+    intro: "It's nearly Christmas, and there's still annual leave to book. Get your holiday request through the self-service portal, and don't let the HR advisers slow you down." },
+  { id: 'technology', name: 'TECHNOLOGY',              blurb: 'THE PHISHING LURE',      clue: 'A WORKING LAPTOP',
+    intro: "The tech directorate takes cybersecurity very seriously, so it's your job to test it. Build the most convincing phishing email you can, and see whether the spam filters are fooled." },
+  { id: 'finance',    name: 'FINANCE, RISK & LEGAL',   blurb: 'THE BASEMENT ARCHIVE',   clue: 'HIGH-LEVEL PLAN SIGN-OFF',
+    intro: "Down in the archive, the bean counters want every figure checked before the high-level plan can be signed off. Find the right reconciliation code to open the budget cabinet, and don't let the clauses slow you down." },
+  { id: 'boardroom',  name: 'THE EXECUTIVE GROUP',     blurb: 'THE MEETING NEVER ENDS', clue: null,
+    intro: 'Your paper is on the agenda, but so is every other item, and the meeting shows no sign of ending. Get your paper approved and make it through to the close.' }
 ];
+
+// Boss intros for the two levels whose finale is a puzzle with a boss-like figure (see def.cards in levels/lab.js and health.js)
+var BOSS_INTROS = {
+  research: { title: 'BOSS', sub: 'THE CHIEF SCIENTIST',
+    text: 'The Chief Scientist will only release the cure once you\'ve answered every question correctly, so think carefully before you speak.' },
+  health: { title: 'BOSS', sub: 'THE CHIEF CONSULTANT',
+    text: 'The Chief Consultant insists on one more rewrite before the strategy can be signed off, so you\'ll need to finish the final version before the red pen gets to it.' }
+};
 
 var LEVEL_DEFS = {};       // filled by src/levels/*.js: how each level is built
 

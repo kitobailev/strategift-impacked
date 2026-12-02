@@ -10,7 +10,11 @@ class LevelScene extends Phaser.Scene {
     cam.setBounds(0, 0, this.worldW, G.H); cam.fadeIn(350);
     this.speed = State.speed();                    // 2 for Nick: everything runs twice as fast (movement, enemies, timers, tweens)
     this.time.timeScale = this.speed; this.tweens.timeScale = this.speed;
-    this.completed = false; this.bossDone = false; this.skipArmed = 0;
+    this.completed = false; this.bossDone = false; this.skipArmed = 0; this.card = null;
+    // A Phaser scene object is REUSED when a level restarts (retry, next level), but everything it created has been destroyed.
+    // Anything cached on `this` from a previous run must be cleared here, or it points at dead objects and freezes the game.
+    this.panelTxt = null; this.prompt2 = null; this.carFull = null; this._bub = {}; this.regBudget = {}; this.gateHint = 0; this.waveSpawnedAt = 0;
+    (this.def.cards || []).forEach(function (c) { c.shown = false; });
     this.backdrop = addBackdrop(this, { ground: this.def.ground, wall: this.def.wall });
     this.slowCount = 0;
 
@@ -182,7 +186,7 @@ class LevelScene extends Phaser.Scene {
         .setOrigin(0.5).setScrollFactor(0).setDepth(3501);
       y += big ? 36 : 16;
     });
-    this.prompt2 = this.add.text(G.W / 2, 196, this.controls.touch ? 'TAP A TO CONTINUE' : 'PRESS ATTACK', { fontFamily: G.FONT, fontSize: '8px', color: '#c8d0ff' })
+    this.prompt2 = this.add.text(G.W / 2, 196, this.controls.touch ? 'TAP ATTACK TO CONTINUE' : 'PRESS ATTACK TO CONTINUE', { fontFamily: G.FONT, fontSize: '8px', color: '#c8d0ff' })
       .setOrigin(0.5).setScrollFactor(0).setDepth(3501);
     this.over = action; this.overAt = this.clock + 1.2;
   }
@@ -279,23 +283,55 @@ class LevelScene extends Phaser.Scene {
       fontFamily: G.FONT, fontSize: '16px', color: '#ffe24a', stroke: '#1a1020', strokeThickness: 4
     }).setOrigin(0.5).setScrollFactor(0).setDepth(2001);
 
-    var lv = State.level();
-    var b1 = this.add.text(G.W / 2, 82, 'LEVEL ' + (State.levelIndex + 1), {
-      fontFamily: G.FONT, fontSize: '16px', color: '#ffe24a', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setScrollFactor(0).setDepth(2500);
-    var b2 = this.add.text(G.W / 2, 104, lv.name, {
-      fontFamily: G.FONT, fontSize: lv.name.length > 14 ? '8px' : '16px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 4 }).setOrigin(0.5).setScrollFactor(0).setDepth(2500);
-    var b3 = this.add.text(G.W / 2, 124, lv.blurb, { fontFamily: G.FONT, fontSize: '8px', color: '#c8d0ff' })
-      .setOrigin(0.5).setScrollFactor(0).setDepth(2500).setShadow(1, 1, '#1a1020', 0, false, true);
-    this.tweens.add({ targets: [b1, b2, b3], alpha: 0, delay: 1500, duration: 500, onComplete: function () { [b1, b2, b3].forEach(function (t) { t.destroy(); }); } });
+    this.showIntro();                              // the story card for this level (pauses the game until dismissed)
+  }
 
-    if (State.levelIndex === 0) {                  // first level: a quick reminder of the controls
-      var touch = this.controls.touch, lines = [touch ? 'A PUNCH  B JUMP  T THROW' : 'Z PUNCH  SPACE JUMP  V THROW', 'HOLD UP AT DOORS'];
-      var tips = lines.map(function (ln, i) {
-        return this.add.text(touch ? 172 : G.W / 2, 178 + i * 12, ln, { fontFamily: G.FONT, fontSize: '8px', color: '#ffffff' })
-          .setOrigin(0.5).setScrollFactor(0).setDepth(2500).setShadow(1, 1, '#1a1020', 0, false, true);
-      }, this);
-      this.tweens.add({ targets: tips, alpha: 0, delay: 4200, duration: 600, onComplete: function () { tips.forEach(function (t) { t.destroy(); }); } });
+  // ---- story cards: a paused panel of text (level intros, boss intros). Tap or press any key to carry on. -----------------
+  showIntro() {
+    var lv = State.level(), last = State.levelIndex === LEVELS.length - 1, extra = null;
+    if (State.levelIndex === 0) {                  // first level: a reminder of the controls, in terms of what's on screen
+      extra = this.controls.touch
+        ? 'RED BUTTON: PUNCH    GREEN: JUMP\nBLUE: THROW A WEAPON\nHOLD UP AT A DOOR TO GO IN'
+        : 'Z: PUNCH    SPACE: JUMP    V: THROW\nHOLD UP AT A DOOR TO GO IN';
     }
+    this.showCard(last ? 'FINAL BOSS' : 'LEVEL ' + (State.levelIndex + 1), lv.name, lv.intro, extra, '#ffe24a');
+  }
+
+  showCard(title, sub, text, extra, titleColour, promptText) {
+    if (this.card) return;
+    var W = G.W, H = G.H, self = this, objs = [], d = 3700;
+    var mk = function (str, style) { var t = self.add.text(W / 2, 0, str, Object.assign({ fontFamily: G.FONT, align: 'center' }, style)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(d + 2); objs.push(t); return t; };
+    var parts = [];
+    parts.push(mk(title, { fontSize: '16px', color: titleColour || '#ffe24a', stroke: '#1a1020', strokeThickness: 4 }));
+    if (sub) parts.push(mk(sub, { fontSize: sub.length > 17 ? '8px' : '16px', color: '#ffffff', stroke: '#1a1020', strokeThickness: sub.length > 17 ? 3 : 4 }));
+    if (text) parts.push(mk(text, { fontSize: '8px', color: '#e8eaff', wordWrap: { width: 318 }, lineSpacing: 5 }));
+    if (extra) parts.push(mk(extra, { fontSize: '8px', color: '#ffe24a', lineSpacing: 4 }));
+    var prompt = mk(promptText || (this.controls.touch ? 'TAP TO START' : 'PRESS ANY KEY TO START'), { fontSize: '8px', color: '#8ec8e8' });
+    parts.push(prompt);
+    var total = parts.reduce(function (a, t) { return a + t.height + 9; }, -9), top = Math.max(8, Math.round((H - total) / 2)), y = top;
+    parts.forEach(function (t) { t.setY(y); y += t.height + 9; });
+    var shade = this.add.rectangle(0, 0, W, H, 0x05060f, 0.6).setOrigin(0).setScrollFactor(0).setDepth(d);
+    var panel = this.add.rectangle(W / 2, top + total / 2, W - 24, total + 22, 0x0a0e2a, 0.96).setScrollFactor(0).setDepth(d + 1).setStrokeStyle(2, 0xf2c230);
+    objs.push(shade, panel);
+    var onGo = function () { if (self.card && self.clock >= self.card.ready) self.dismissCard(); };
+    this.card = { objs: objs, prompt: prompt, ready: this.clock + 0.6, go: onGo };
+    this.input.on('pointerdown', onGo); this.input.keyboard.on('keydown', onGo);
+    this.controls.releaseAll();
+  }
+
+  // def.cards: [{ x, title, sub, text }] show once, when the player first reaches x (used for boss intros)
+  checkCards() {
+    var p = this.player;
+    (this.def.cards || []).forEach(function (c) {
+      if (!c.shown && p.x >= c.x) { c.shown = true; this.showCard(c.title, c.sub, c.text, null, '#ff6a6a', this.controls.touch ? 'TAP TO CONTINUE' : 'PRESS ANY KEY TO CONTINUE'); }
+    }, this);
+  }
+
+  dismissCard() {
+    var c = this.card; if (!c) return;
+    this.input.off('pointerdown', c.go); this.input.keyboard.off('keydown', c.go);
+    c.objs.forEach(function (o) { o.destroy(); });
+    this.card = null; this.controls.releaseAll(); Sfx.unlock(); Sfx.pickup();
   }
 
   drawHud() {
@@ -305,9 +341,9 @@ class LevelScene extends Phaser.Scene {
     g.fillStyle(hp > 0.3 ? 0x46d97a : 0xe8323a).fillRect(74, 7, Math.round(80 * hp), 6);
     this.scoreTxt.setText('SCORE ' + String(State.score).padStart(6, '0'));
     this.clueTxt.setText('CLUES ' + State.clueCount() + '/' + State.clueTotal());
-    this.shopTxt.setText(this.def.hudText && !this.area ? this.def.hudText(this) : (this.area ? 'SIDE ROOM' : ''));
+    this.guard('hudText', function () { this.shopTxt.setText(this.def.hudText && !this.area ? this.def.hudText(this) : (this.area ? 'SIDE ROOM' : '')); }.bind(this));
     this.weaponTxt.setText(p.weapon ? p.weapon.name + ' x' + p.wuses : '');
-    if (this.def.hud) this.def.hud(this, g);
+    if (this.def.hud) this.guard('hud', this.def.hud.bind(this.def, this, g));        // a HUD glitch must never freeze the game
     var b = this.boss;
     if (b && b.alive && this.enc) {
       var r = Math.max(0, b.hp / b.maxHp);
@@ -355,6 +391,11 @@ class LevelScene extends Phaser.Scene {
         this.tweens.add({ targets: st, alpha: 0, delay: 1800, duration: 600, onComplete: function () { st.destroy(); } });
       }
     }
+    if (this.card) {                               // a story card is up: the world waits for the player to read it
+      this.card.prompt.setVisible(Math.floor(this.clock * 2.2) % 2 === 0);
+      this.backdrop.update(cam.scrollX); this.drawHud(); this.controls.draw();
+      return;
+    }
     var raw = { mx: 0, my: 0, jumpPressed: false, attackPressed: false };
     if (this.freeze > 0) {
       this.freeze -= delta;                        // hit-stop: gameplay holds for a few frames
@@ -377,6 +418,7 @@ class LevelScene extends Phaser.Scene {
       if (this.def.update && !this.over && !inRoom) this.guard('level', this.def.update.bind(this.def, this, dt));
       if (!this.over && !inRoom) this.guard('encounters', this.updateEncounters.bind(this));
       this.guard('doors', RoomKit.update.bind(RoomKit, this, dt, raw));          // doors in and out of side rooms
+      if (!inRoom && !this.over) this.checkCards();                              // boss/finale story cards
     }
 
     if (this.player.dead && !this.over) {          // KO: let it sink in, then offer a retry

@@ -72,11 +72,11 @@ LEVEL_DEFS.technology = {
     var fight = !!(s.enc && s.enc.id === 'EX');                          // clear the draft panel off the screen during the boss fight
     if (!fight) g.fillStyle(0x1a1020).fillRect(160, 30, 200, 58).fillStyle(0xdfe8f4).fillRect(162, 32, 196, 54).fillStyle(0x3a6fd8).fillRect(162, 32, 196, 11);
     T.email.setText(lines.join('\n')).setPosition(166, 33).setColor('#0e1220').setVisible(!fight);
-    T.hint.setText(pad && !pad.station.done ? 'PRESS A TO PICK: ' + pad.text : '').setVisible(!!pad && !T.stations[pad.station].done && Math.floor(s.clock * 3) % 3 !== 0);
+    T.hint.setText(pad && !pad.station.done ? 'ATTACK TO PICK: ' + pad.text : '').setVisible(!!pad && !T.stations[pad.station].done && Math.floor(s.clock * 3) % 3 !== 0);
     this.allPads(s).forEach(function (pd) { pd.img.setAlpha(pad === pd && !T.stations[pd.station].done ? 0.75 + 0.25 * Math.sin(s.clock * 10) : (T.stations[pd.station].done && !pd.chosen ? 0.35 : 1)); });
   },
 
-  // A on a pad: commit to that option. Wrong = FLAGGED AS SPAM and the filters come for you.
+  // Attack on a pad: commit to that option. Wrong = FLAGGED AS SPAM and the filters come for you.
   onAttack: function (s) {
     var T = s.tech, pad = this.padUnder(s);
     if (!pad) return false;

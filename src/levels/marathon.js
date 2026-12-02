@@ -1,5 +1,5 @@
 // Level 2: Marketing & Fundraising. The Santa Dash: a long marathon route with mile markers.
-// Puzzle: collect sponsor cards and hand each to the right donor-type mat at a sponsor point (stand on the mat, press A).
+// Puzzle: collect sponsor cards and hand each to the right donor-type mat at a sponsor point (stand on the mat, press attack).
 // Reach the fundraising target to get past the finish line, then beat the photographer.
 var MONEY = function (n) { return '£' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
 var DONOR = { i: 'INDIVIDUAL', c: 'COMPANY', g: 'LOCAL GROUP' };
@@ -108,7 +108,7 @@ LEVEL_DEFS.marketing = {
       m.cardTxt.setText('SPONSOR CARD' + (stack.length > 1 ? '  (+' + (stack.length - 1) + ')' : '') + '\n' + c.n).setVisible(true).setPosition(168, 39);
     } else { m.cardTxt.setVisible(false); }
     var near = this.matUnder(s);
-    m.hintTxt.setText(near && stack.length ? 'PRESS A TO HAND OVER: ' + stack[0].n : '').setVisible(!!near && Math.floor(s.clock * 3) % 3 !== 0);
+    m.hintTxt.setText(near && stack.length ? 'ATTACK TO HAND OVER: ' + stack[0].n : '').setVisible(!!near && Math.floor(s.clock * 3) % 3 !== 0);
     if (near && stack.length) m.hintTxt.setFontSize(8).setWordWrapWidth(300);
     // glow the mat you're standing on
     s.mar.points.forEach(function (pt) {
@@ -137,7 +137,7 @@ LEVEL_DEFS.marketing = {
     s.time.delayedCall(grump ? 2600 : 1400, function () { if (m.bubble === b) { b.destroy(); m.bubble = null; pt.npc.setTexture('npc_idle'); } });
   },
 
-  // A on a mat: hand over the top card. Right type = money. Wrong = the sponsor mutters and the card goes to the back of your hand.
+  // Attack on a mat: hand over the top card. Right type = money. Wrong = the sponsor mutters and the card goes to the back of your hand.
   onAttack: function (s) {
     var m = s.mar, hit = this.matUnder(s);
     if (!hit || !m.stack.length) return false;

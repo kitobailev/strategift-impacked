@@ -59,7 +59,7 @@ LEVEL_DEFS.people = {
 
   hudText: function (s) { return 'FORM ' + s.hr.progress + '/5'; },
 
-  // While the dashboard is up and loaded, A is just ATTACK, even if you're standing on a portal button.
+  // While the dashboard is up and loaded, attack is just ATTACK, even if you're standing on a portal button.
   // (Reset the password first to load it, beat it, then finish the form.)
   fighting: function (s) { var d = s.hr.dash; return !!(d && d.alive && d.loaded); },
 
@@ -67,7 +67,7 @@ LEVEL_DEFS.people = {
 
   hud: function (s) {
     var R = s.hr, m = this.matUnder(s), next = (R.hinted >= 3 && !R.solved) ? PORTAL_ORDER[R.progress] : null;
-    R.hint.setText(m ? 'PRESS A TO CLICK: ' + PORTAL_LABEL[m.key] : '').setVisible(!!m && Math.floor(s.clock * 3) % 3 !== 0);
+    R.hint.setText(m ? 'ATTACK TO CLICK: ' + PORTAL_LABEL[m.key] : '').setVisible(!!m && Math.floor(s.clock * 3) % 3 !== 0);
     var fight = this.fighting(s);
     R.mats.forEach(function (mt) { mt.img.setAlpha(fight ? 0.45 : (m === mt ? 0.75 + 0.25 * Math.sin(s.clock * 10) : (next === mt.key ? 0.6 + 0.4 * Math.sin(s.clock * 6) : 1))); });
   },
@@ -76,7 +76,7 @@ LEVEL_DEFS.people = {
     var R = s.hr; R.msg.setText(msg).setColor(col || '#ffe24a'); R.step.setText('STEPS DONE: ' + R.progress + '/5');
   },
 
-  // A on a portal button
+  // Attack on a portal button
   onAttack: function (s) {
     var R = s.hr, m = this.matUnder(s);
     if (!m) return false;                                                     // (also false mid-fight, so A attacks)

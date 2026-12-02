@@ -27,7 +27,7 @@ class Player {
     this.weapon = WEAPONS[id]; this.weaponId = id; this.wuses = uses || this.weapon.uses;
     this.wsprite.setTexture(this.weapon.tex).setOrigin(0.12, 0.5).setVisible(true);
     Sfx.pickup();
-    if (!State.hintedThrow) { State.hintedThrow = true; this.s.popText(this.x, this.y - 70, 'T OR V TO THROW IT!'); }
+    if (!State.hintedThrow) { State.hintedThrow = true; this.s.popText(this.x, this.y - 70, this.s.controls.touch ? 'BLUE BUTTON TO THROW IT!' : 'PRESS V TO THROW IT!'); }
   }
 
   // hurl the weapon down the lane; it flies, hits the first thing it meets, and drops to be picked up again

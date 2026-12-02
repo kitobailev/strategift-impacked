@@ -7,6 +7,8 @@ LEVEL_DEFS.research = {
   wall: 'wall_lab',
   ground: 'ground_lab',
   clueName: 'CURE FOR HEART DISEASE',
+  // the Chief Scientist's boss card appears as you reach the ethics committee at the end of the lab
+  cards: [{ x: 3290, title: BOSS_INTROS.research.title, sub: BOSS_INTROS.research.sub, text: BOSS_INTROS.research.text }],
   doors: [
     { x: 1352, label: 'SAMPLE STORE', theme: { wall: 'wall_arch', ground: 'ground_arch' } },
     { x: 2212, label: 'COLD ROOM',    theme: { wall: 'wall_tech', ground: 'ground_tech' } }
@@ -78,7 +80,7 @@ LEVEL_DEFS.research = {
 
   hud: function (s) {
     var L = s.lab, pad = L.solved ? null : this.padUnder(s);
-    L.hint.setText(pad ? 'PRESS A TO ANSWER: ' + pad.a.lo + ' TO ' + pad.a.hi : '').setVisible(!!pad && Math.floor(s.clock * 3) % 3 !== 0);
+    L.hint.setText(pad ? 'ATTACK TO ANSWER: ' + pad.a.lo + ' TO ' + pad.a.hi : '').setVisible(!!pad && Math.floor(s.clock * 3) % 3 !== 0);
     L.pads.forEach(function (pd) { pd.img.setAlpha(pad === pd ? 0.75 + 0.25 * Math.sin(s.clock * 10) : 1); });
   },
 
@@ -92,7 +94,7 @@ LEVEL_DEFS.research = {
     s.time.delayedCall(3000, function () { if (L.bubble === b) { b.destroy(); L.bubble = null; L.chair.setTexture('npc_idle'); } });
   },
 
-  // A on an answer pad: commit to a confidence interval
+  // Attack on an answer pad: commit to a confidence interval
   onAttack: function (s) {
     var L = s.lab, pad = L.solved ? null : this.padUnder(s);
     if (!pad) return false;

@@ -1,7 +1,7 @@
 // Level 8: the Executive Group Meeting (final boss).
 // A proper exec meeting. The agenda has seven items, one per directorate you cleared: each item is the clue you earned there.
 // The Chair calls the items in order; an exec raises an objection about each one. Answer it (stand on the right answer pad,
-// press A) and the item is APPROVED with a stamp. A wrong answer is an objection that adds another agenda item and an
+// press attack) and the item is APPROVED with a stamp. A wrong answer is an objection that adds another agenda item and an
 // "any other business" attacker. AOB items keep interrupting (while one is next to you, A attacks instead of answering), and
 // the agenda creeps up over time: at 20 items the meeting never ends. Defeating AOB items defers them.
 // Each directorate's objection is answerable from what the clue IS (and the answers often echo earlier levels).
@@ -134,12 +134,12 @@ LEVEL_DEFS.boardroom = {
     var B = s.bd, pad = this.padUnder(s), p = s.player;
     B.countTxt.setText('AGENDA ' + B.items.length + '/' + AGENDA_MAX).setColor(B.items.length >= 16 ? '#ff6a6a' : '#ffffff');
     var txt = '';
-    if (pad) txt = this.aobAlive(s).some(function (f) { return Math.abs(f.x - p.x) < 75 && Math.abs(f.y - p.y) < 40; }) ? 'INTERRUPTED! DEAL WITH THE AOB ITEMS!' : 'PRESS A TO ANSWER';
+    if (pad) txt = this.aobAlive(s).some(function (f) { return Math.abs(f.x - p.x) < 75 && Math.abs(f.y - p.y) < 40; }) ? 'INTERRUPTED! DEAL WITH THE AOB ITEMS!' : 'ATTACK TO ANSWER';
     B.hint.setText(txt).setVisible(!!txt && Math.floor(s.clock * 3) % 3 !== 0);
     B.pads.forEach(function (m) { m.img.setAlpha(m === pad ? 0.75 + 0.25 * Math.sin(s.clock * 10) : 1); });
   },
 
-  // A on an answer pad: commit to that answer, unless somebody's interrupting you (then A attacks)
+  // Attack on an answer pad: commit to that answer, unless somebody's interrupting you (then it's a real attack)
   onAttack: function (s) {
     var B = s.bd, pad = this.padUnder(s), p = s.player;
     if (!pad) return false;

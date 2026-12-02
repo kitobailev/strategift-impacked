@@ -14,6 +14,8 @@ LEVEL_DEFS.health = {
   wall: 'wall_hosp',
   ground: 'ground_hosp',
   clueName: 'FINAL STRATEGY',
+  // the Chief Consultant's boss card appears as you reach the strategy sign-off whiteboard
+  cards: [{ x: 2790, title: BOSS_INTROS.health.title, sub: BOSS_INTROS.health.sub, text: BOSS_INTROS.health.text }],
   doors: [
     { x: 720,  existing: true, ay: 66, label: 'LINEN STORE',   theme: { wall: 'wall_hr', ground: 'ground_hr' } },
     { x: 1720, existing: true, ay: 66, label: 'MEDICINE ROOM', theme: { wall: 'wall_arch', ground: 'ground_arch' } }
@@ -72,11 +74,11 @@ LEVEL_DEFS.health = {
   hud: function (s, g) {
     var H = s.hl, slot = H.solved ? null : this.slotUnder(s);
     s.cardPanel(g, H.stack, 'DRAFT SECTION');
-    H.hint.setText(slot && H.stack.length ? 'PRESS A TO PLACE IN ' + slot.label.text : '').setVisible(!!slot && !!H.stack.length && Math.floor(s.clock * 3) % 3 !== 0);
+    H.hint.setText(slot && H.stack.length ? 'ATTACK TO PLACE IN ' + slot.label.text : '').setVisible(!!slot && !!H.stack.length && Math.floor(s.clock * 3) % 3 !== 0);
     H.slots.forEach(function (m) { m.img.setAlpha(slot === m && H.stack.length ? 0.75 + 0.25 * Math.sin(s.clock * 10) : 1); });
   },
 
-  // A on a slot: place the top card there. Right slot = it's pinned up. Wrong slot = red pen! (and a consultant)
+  // Attack on a slot: place the top card there. Right slot = it's pinned up. Wrong slot = red pen! (and a consultant)
   onAttack: function (s) {
     var H = s.hl, slot = H.solved ? null : this.slotUnder(s);
     if (!slot || !H.stack.length) return false;

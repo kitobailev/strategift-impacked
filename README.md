@@ -11,10 +11,11 @@ Single-player 16-bit-style side-scrolling beat-'em-up. Phaser 3 (CDN), plain Jav
 | | Keyboard | Touch |
 |---|---|---|
 | Move (x + depth lanes) | Arrows / WASD | Floating stick (left half) |
-| Attack (3-hit combo) | Z / J / C | A |
-| Jump (attack in air = kick) | Space / X / K | B |
-| Throw held weapon | V / L / Shift | T |
-| Back to title | Esc | X (top right) |
+| Attack (3-hit combo) | Z / J / C | Red button |
+| Jump (attack in air = kick) | Space / X / K | Green button |
+| Throw held weapon | V / L / Shift | Blue button |
+| Back to title | Esc | X chip (top right) |
+| Sound on/off | M | Speaker chip (top right) |
 
 ## Doors and side rooms
 Each level (except the finale) has two doors. Stand at one against the back wall and hold UP for a moment to fade into a small side room (new look, a title, presents for points, a weapon and a mince pie). Hold UP at the EXIT door to return exactly where you left. The street is paused while you're inside, and doors don't work during a fight. Doors are listed per level in `doors: [...]` in `src/levels/*.js`; `src/entities/rooms.js` does the rest.
@@ -60,7 +61,7 @@ Pick up sponsor cards (carry up to 3), stand on the matching donor-type mat at a
 A dim basement archive. Collect four ledger entries (you can carry all four) and place each on its budget line at the reconciliation desk (A Stationery, B Travel, C Training, D Software); each match logs that entry's figure. The cabinet's code is the figures in line order A, B, C, D; pick the right one of three candidate codes to open it (wrong ones summon a risk register). Figures and entries change every run. Risk registers multiply when you stand close; drifting legal clauses (fine print) slow you until you void them.
 
 ## Level 8 (the Executive Group Meeting, the finale)
-One boardroom screen with a long table, the execs, and an agenda board. The agenda has seven items, one per directorate: each is the clue you earned there (Magic Wand, Philanthropist's Number, Cure for Heart Disease, Final Strategy, Holiday Approved, A Working Laptop, High-Level Plan Sign-Off). The Chair calls them in order; an exec raises an objection for each ("What does the wand do?"). Stand on the right answer pad and press A: the item is stamped APPROVED. The answers are clue-led and often echo earlier levels (e.g. the strategy's shape is Why, What, then How). A wrong answer is an objection: it adds an agenda item and an "Any Other Business" attacker. AOB items keep interrupting (while one is next to you, A attacks instead of answering), and the agenda also creeps up over time; at 20 items the meeting overruns and you retry. Defeating AOB items defers them. Approve all seven to win.
+One boardroom screen with a long table, the execs, and an agenda board. The agenda has seven items, one per directorate: each is the clue you earned there (Magic Wand, Philanthropist's Number, Cure for Heart Disease, Final Strategy, Holiday Approved, A Working Laptop, High-Level Plan Sign-Off). The Chair calls them in order; an exec raises an objection for each ("What does the wand do?"). Stand on the right answer pad and press attack: the item is stamped APPROVED. The answers are clue-led and often echo earlier levels (e.g. the strategy's shape is Why, What, then How). A wrong answer is an objection: it adds an agenda item and an "Any Other Business" attacker. AOB items keep interrupting (while one is next to you, the attack button really attacks instead of answering), and the agenda also creeps up over time; at 20 items the meeting overruns and you retry. Defeating AOB items defers them. Approve all seven to win.
 
 ## Layout
 - `src/config.js` - constants, palette, title text (rename here)

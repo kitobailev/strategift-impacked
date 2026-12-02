@@ -86,13 +86,13 @@ LEVEL_DEFS.finance = {
     var F = s.fin, m = this.matUnder(s);
     s.cardPanel(g, F.stack, 'LEDGER ENTRY');
     var txt = '';
-    if (m && m.kind === 'slot' && F.stack.length && !F.filled[m.line]) txt = 'PRESS A TO PLACE ON LINE ' + FIN_LINES[m.line].k + ' (' + FIN_LINES[m.line].name + ')';
-    if (m && m.kind === 'code' && !F.opened) txt = 'PRESS A TO TRY THIS CODE';
+    if (m && m.kind === 'slot' && F.stack.length && !F.filled[m.line]) txt = 'ATTACK TO PLACE ON LINE ' + FIN_LINES[m.line].k + ' (' + FIN_LINES[m.line].name + ')';
+    if (m && m.kind === 'code' && !F.opened) txt = 'ATTACK TO TRY THIS CODE';
     F.hint.setText(txt).setVisible(!!txt && Math.floor(s.clock * 3) % 3 !== 0);
     F.slots.concat(F.pads).forEach(function (mt) { mt.img.setAlpha(m === mt ? 0.75 + 0.25 * Math.sin(s.clock * 10) : 1); });
   },
 
-  // A on a line = place the top ledger entry there. A on a code pad = try that code on the cabinet.
+  // Attack on a line = place the top ledger entry there. Attack on a code pad = try that code on the cabinet.
   onAttack: function (s) {
     var F = s.fin, m = this.matUnder(s);
     if (!m) return false;
