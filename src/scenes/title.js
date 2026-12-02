@@ -89,7 +89,6 @@ class TitleScene extends Phaser.Scene {
     if (this.starting) return;
     this.starting = true;
     Sfx.unlock(); Sfx.start();
-    if (this.sys.game.device.input.touch) { try { this.scale.startFullscreen(); } catch (e) { /* not supported (iOS) */ } }
     this.cameras.main.fadeOut(350, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', function () { this.scene.start(next || 'Select'); }, this);
   }

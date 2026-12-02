@@ -17,6 +17,7 @@ Single-player 16-bit-style side-scrolling beat-'em-up. Phaser 3 (CDN), plain Jav
 | Spin attack (hits all round you, costs a little health) | Attack + Jump together | Red + green together |
 | Back to title (press twice) | Esc | X chip (top right) |
 | Sound on/off | M | Speaker chip (top right) |
+| Fullscreen on/off | - | Corners chip (top right). Fullscreen is automatic: any tap goes (back) fullscreen unless you've switched it off. Not available on iPhone: use Add to Home Screen. |
 
 ## Title screen
 CONTINUE resumes a saved run (the game saves at the start of every level, so a locked phone or a closed tab only loses the current level), NEW GAME starts again, and SCREEN SHAKE turns the camera shake off (remembered). Music: public-domain carols (Jingle Bells, Deck the Halls, We Wish You a Merry Christmas) and an original boss riff, all synthesised in `src/audio/sfx.js`; the mute chip silences everything.

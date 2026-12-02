@@ -26,6 +26,7 @@ class Controls {
     this.menuBtn = { x: W - 14, y: 14, r: 10 };
     this.skipBtn = { x: W - 38, y: 14, r: 10 };
     this.muteBtn = { x: W - 62, y: 14, r: 10 }; this.muteEdge = false;
+    this.fsBtn = { x: W - 86, y: 14, r: 10 };                         // fullscreen on/off (phones that support it)
 
     scene.input.addPointer(3);
     scene.input.on('pointerdown', this.down, this);
@@ -49,6 +50,7 @@ class Controls {
     this.menuImg = mk(this.menuBtn.x, this.menuBtn.y, 'ui_menu');
     this.skipImg = mk(this.skipBtn.x, this.skipBtn.y, 'ui_skip');
     this.muteImg = mk(this.muteBtn.x, this.muteBtn.y, Sfx.isMuted() ? 'ui_mute_off' : 'ui_mute');
+    this.fsImg = mk(this.fsBtn.x, this.fsBtn.y, Fullscreen.isOn() ? 'ui_fs_exit' : 'ui_fs');
     this.setTouchVisible(this.touch);
   }
 
@@ -56,6 +58,7 @@ class Controls {
     var show = !!v;
     [this.stickBase, this.stickKnob, this.menuImg, this.muteImg].concat(this.btnImgs).forEach(function (i) { i.setVisible(show); });
     this.skipImg.setVisible(show && !!G.DEV_SKIP);
+    this.fsImg.setVisible(show && Fullscreen.supported());
   }
 
   enableTouch() { if (this.touch) return; this.touch = true; this.setTouchVisible(true); }
@@ -81,6 +84,7 @@ class Controls {
     if (this.hit(this.menuBtn, p)) { this.menuEdge = true; return; }
     if (G.DEV_SKIP && this.hit(this.skipBtn, p)) { this.skipEdge = true; return; }
     if (this.hit(this.muteBtn, p)) { this.muteEdge = true; return; }
+    if (Fullscreen.supported() && this.hit(this.fsBtn, p)) { Fullscreen.toggle(); return; }
     for (var i = 0; i < this.btns.length; i++) {
       var b = this.btns[i];
       if (b.id === null && this.hit(b, p)) {
@@ -156,6 +160,7 @@ class Controls {
       var down = b.id !== null;
       this.btnImgs[i].setTexture('ui_' + b.name + (down ? '_dn' : '')).setAlpha(down ? 1 : 0.5);      // see-through until pressed, so pads underneath stay visible
     }, this);
+    this.fsImg.setTexture(Fullscreen.isOn() ? 'ui_fs_exit' : 'ui_fs');
   }
 }
 
@@ -240,6 +245,15 @@ Controls.makeTextures = function (scene) {
   }
   chip('ui_mute', function (ctx) { speaker(ctx, false); });
   chip('ui_mute_off', function (ctx) { speaker(ctx, true); });
+  function corners(ctx, inward) {                                        // four corner brackets: outward = go fullscreen, inward = leave it
+    [[5, 5, 1, 1], [16, 5, -1, 1], [5, 16, 1, -1], [16, 16, -1, -1]].forEach(function (c) {
+      var x = c[0], y = c[1], sx = c[2], sy = c[3];
+      if (inward) { x += sx * 3; y += sy * 3; sx = -sx; sy = -sy; }
+      for (var i = 0; i < 4; i++) { R(ctx, '#ffffff', x + sx * i, y, 1, 1); R(ctx, '#ffffff', x, y + sy * i, 1, 1); }
+    });
+  }
+  chip('ui_fs', function (ctx) { corners(ctx, false); });
+  chip('ui_fs_exit', function (ctx) { corners(ctx, true); });
   chip('ui_skip', function (ctx) {
     [5, 11].forEach(function (ox) { for (var i = 0; i < 4; i++) { R(ctx, '#ffe24a', ox + i, 6 + i, 1, 1); R(ctx, '#ffe24a', ox + i, 14 - i, 1, 1); R(ctx, '#ffe24a', ox + i + 1, 6 + i, 1, 1); R(ctx, '#ffe24a', ox + i + 1, 14 - i, 1, 1); } });
   });

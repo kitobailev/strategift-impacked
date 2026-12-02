@@ -371,8 +371,8 @@ class LevelScene extends Phaser.Scene {
     var b = this.boss;
     if (b && b.alive && this.enc) {
       var r = Math.max(0, b.hp / b.maxHp);
-      g.fillStyle(0x1a1020).fillRect(196, 5, 116, 10).fillStyle(0x5a1520).fillRect(198, 7, 112, 6).fillStyle(0xe8323a).fillRect(198, 7, Math.round(112 * r), 6);
-      this.bossTxt.setText(b.name || 'BOSS').setPosition(254, 22);
+      g.fillStyle(0x1a1020).fillRect(166, 5, 116, 10).fillStyle(0x5a1520).fillRect(168, 7, 112, 6).fillStyle(0xe8323a).fillRect(168, 7, Math.round(112 * r), 6);   // clear of the top-right chips
+      this.bossTxt.setText(b.name || 'BOSS').setPosition(224, 22);
     } else this.bossTxt.setText('');
     var worldEnd = cam.scrollX >= this.worldW - G.W - 4;
     var ahead = !this.locked && !worldEnd && !this.area && !this.foes.some(function (d) { return d.alive && d.x > cam.scrollX && d.x < cam.scrollX + G.W; });
