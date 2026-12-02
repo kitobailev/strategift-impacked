@@ -1,0 +1,9 @@
+# Internal design notes stay off the public site
+docs/
+
+# editor / OS / tooling clutter
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/

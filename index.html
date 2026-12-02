@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strategift &amp; Impacked</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; height:100%; background:#000; overflow:hidden;
+    touch-action:none; -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
+  #game { position:fixed; inset:0; }
+  canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
+  #rotate { display:none; position:fixed; inset:0; z-index:10; background:#0b1030; color:#fff;
+    font:12px/2 "Press Start 2P", monospace; text-align:center; align-items:center; justify-content:center; padding:24px; }
+  @media (pointer:coarse) and (orientation:portrait) { #rotate { display:flex; } }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="rotate">ROTATE YOUR PHONE<br>TO LANDSCAPE</div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script>
+// Offline support: once loaded online (https), the game keeps working with no signal. (On localhost add ?sw=1 to try it.)
+if ('serviceWorker' in navigator && (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]sw=1/.test(location.search))) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script>
+// Load the game scripts in order. On localhost they get a cache-busting query so edits always show up on reload.
+(function () {
+  var v = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '?v=' + Date.now() : '';
+  [
+    'src/config.js',
+    'src/data/game-data.js',
+    'src/audio/sfx.js',
+    'src/art/pixel.js',
+    'src/art/hero.js',
+    'src/art/world.js',
+    'src/art/retail.js',
+    'src/art/weapons.js',
+    'src/art/marathon.js',
+    'src/art/lab.js',
+    'src/art/offices.js',
+    'src/art/archive.js',
+    'src/art/boardroom.js',
+    'src/input/controls.js',
+    'src/entities/player.js',
+    'src/entities/dummy.js',
+    'src/entities/enemy.js',
+    'src/entities/boss.js',
+    'src/entities/weapon.js',
+    'src/entities/clue.js',
+    'src/entities/offices.js',
+    'src/entities/archive.js',
+    'src/entities/board.js',
+    'src/entities/rooms.js',
+    'src/entities/marathon.js',
+    'src/levels/retail.js',
+    'src/levels/marathon.js',
+    'src/levels/common.js',
+    'src/levels/lab.js',
+    'src/levels/health.js',
+    'src/levels/people.js',
+    'src/levels/tech.js',
+    'src/levels/archive.js',
+    'src/levels/board.js',
+    'src/levels/wip.js',
+    'src/scenes/boot.js',
+    'src/scenes/title.js',
+    'src/scenes/select.js',
+    'src/scenes/level.js',
+    'src/main.js'
+  ].forEach(function (f) { document.write('<script src="' + f + v + '"><\/script>'); });
+})();
+</script>
+</body>
+</html>

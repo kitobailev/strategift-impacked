@@ -1,0 +1,14 @@
+{
+  "name": "Strategift & Impacked",
+  "short_name": "Strategift",
+  "description": "A silly Christmas beat-'em-up",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1030",
+  "theme_color": "#0b1030",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

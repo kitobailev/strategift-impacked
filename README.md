@@ -1,0 +1,70 @@
+# Strategift & Impacked
+
+Single-player 16-bit-style side-scrolling beat-'em-up. Phaser 3 (CDN), plain JavaScript, no build step.
+
+## Run
+- Double-click `index.html`, or serve the folder: `python -m http.server 8765` then open http://localhost:8765
+- Add `?touch=1` to force the touch overlay on desktop.
+- Needs internet for Phaser + the "Press Start 2P" font (both CDN). Vendor them into `/lib` before an offline party.
+
+## Controls
+| | Keyboard | Touch |
+|---|---|---|
+| Move (x + depth lanes) | Arrows / WASD | Floating stick (left half) |
+| Attack (3-hit combo) | Z / J / C | A |
+| Jump (attack in air = kick) | Space / X / K | B |
+| Throw held weapon | V / L / Shift | T |
+| Back to title | Esc | X (top right) |
+
+## Doors and side rooms
+Each level (except the finale) has two doors. Stand at one against the back wall and hold UP for a moment to fade into a small side room (new look, a title, presents for points, a weapon and a mince pie). Hold UP at the EXIT door to return exactly where you left. The street is paused while you're inside, and doors don't work during a fight. Doors are listed per level in `doors: [...]` in `src/levels/*.js`; `src/entities/rooms.js` does the rest.
+
+## Input robustness
+The on-screen stick and buttons only count as held while their finger is genuinely still down (checked every frame), and everything is released if the window loses focus or the pointer leaves the screen, so a missed touch-end can no longer leave you walking in one direction.
+
+## Publishing on GitHub Pages (so anyone can play on their phone)
+1. Create a new **public** repository on GitHub (Pages is free for public repos), e.g. `strategift-impacked`, with no README.
+2. Push this folder to it (`docs/` is git-ignored, so the internal design notes stay private).
+3. Repo **Settings > Pages > Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, folder = `/ (root)`. Save.
+4. After about a minute the game is live at `https://<your-username>.github.io/<repo-name>/`. Send people that link. It's https, so the offline cache switches on by itself.
+5. To update the live game later: commit and push; Pages republishes in about a minute. (People's phones pick up the new version on their next online visit.)
+
+## Sound, offline and putting it on a phone
+- **Mute:** tap the speaker chip (top right) or press `M`. It's remembered.
+- **Offline:** when the game is served over **https** (e.g. Netlify, GitHub Pages, any static host), the first visit stores the game, Phaser and the pixel font on the phone, so it then works with no signal. Open it once at home on Wi-Fi first. (On your own laptop, `?sw=1` turns this on at localhost for testing.)
+- **Install:** in the phone browser choose "Add to Home Screen". It then opens fullscreen in landscape with the Christmas icon.
+- **Just a laptop in the room:** run `python -m http.server 8765` in this folder and open `http://localhost:8765`.
+
+## Dev shortcuts (for now)
+- **Skip a level:** press `N` twice, or tap the yellow `>>` button (top right, next to X) twice. You get that level's clue so the clue count stays sensible. Switch it off for the party with `DEV_SKIP: false` in `src/config.js`.
+- **Start at a level:** add `?level=4` (1-8) to the URL, then pick a hero as normal.
+
+## Weapons
+Walk over one to pick it up (hands must be free). Attack uses it until it breaks: Spreadsheet, Strategy Scroll, Megaphone (big knockback), Laser Pointer (beam down your lane). Throw it (T / V) for extra damage; it lands on the floor with its remaining uses so you can grab it again.
+
+## Clues
+Each level has a clue item (glowing, labelled) you collect to finish it. The seven, in order: **Retail** a magic wand (solves all our challenges; the car park barrier needs its magic), **Marketing** the wealthy philanthropist's phone number (appears once you hit the fundraising target), **Research** the cure for heart disease (earned by solving the confidence-interval puzzle), **Health** the final strategy, **People** holiday approved, **Technology** a working laptop (dropped by the Executive Group), **Finance** sign-off on the high-level plan (inside the budget cabinet). In the boardroom finale you place each one on its directorate's slot to assemble the paper.
+
+## Level 3 puzzle
+Read the three lab notes (formula, mean, standard error: numbers change every run), work out mean +/- 2 x SE, and stand on the matching answer pad at the ethics committee. Wrong answers get explained (and summon more scientists).
+
+## Level 2 puzzle
+Pick up sponsor cards (carry up to 3), stand on the matching donor-type mat at a sponsor point (Individual / Company / Local Group) and press attack. Wrong mat = the sponsor grumbles and the card goes to the back of your hand.
+
+## Levels 4-6
+- **Health:** poster says WHY, then WHAT, then HOW. Collect the three draft sections and place each in its slot on the whiteboard; a wrong slot summons a red-pen consultant. Consultants rewrite the vision boards as they fight.
+- **People (Pod):** sticky notes give the portal's click order (reset password, log in, Time Away, pick dates, submit). A wrong click resets the form. The dashboard mini-boss is immune until the password has been reset; a colleague hints if you're stuck (30s / 60s / 90s).
+- **Technology:** four stations, each with an intel board; pick the sender, subject, reason and link for the training phishing lure. Wrong picks are FLAGGED AS SPAM (two filters attack, and the execs get 1 HP tougher each). Boss: the Executive Group, eight execs (four women, four men) in two waves of four, sharing one health bar. Three attack styles: slides to jump (Chair, CMO, CHRO), a report-button bash (CFO, CEO, GC), and a hover blast to step out of (COO, CTO).
+
+## Level 7 (Finance, Risk and Legal)
+A dim basement archive. Collect four ledger entries (you can carry all four) and place each on its budget line at the reconciliation desk (A Stationery, B Travel, C Training, D Software); each match logs that entry's figure. The cabinet's code is the figures in line order A, B, C, D; pick the right one of three candidate codes to open it (wrong ones summon a risk register). Figures and entries change every run. Risk registers multiply when you stand close; drifting legal clauses (fine print) slow you until you void them.
+
+## Level 8 (the Executive Group Meeting, the finale)
+One boardroom screen with a long table, the execs, and an agenda board. The agenda has seven items, one per directorate: each is the clue you earned there (Magic Wand, Philanthropist's Number, Cure for Heart Disease, Final Strategy, Holiday Approved, A Working Laptop, High-Level Plan Sign-Off). The Chair calls them in order; an exec raises an objection for each ("What does the wand do?"). Stand on the right answer pad and press A: the item is stamped APPROVED. The answers are clue-led and often echo earlier levels (e.g. the strategy's shape is Why, What, then How). A wrong answer is an objection: it adds an agenda item and an "Any Other Business" attacker. AOB items keep interrupting (while one is next to you, A attacks instead of answering), and the agenda also creeps up over time; at 20 items the meeting overruns and you retry. Defeating AOB items defers them. Approve all seven to win.
+
+## Layout
+- `src/config.js` - constants, palette, title text (rename here)
+- `src/art/` - procedural pixel art (hero poses, parallax layers, props)
+- `src/entities/` - `player.js` (state machine + combo), `dummy.js` (training snowman)
+- `src/input/controls.js` - keyboard + touch
+- `src/scenes/` - boot, title, level (test level; copy as the template for directorate levels)
