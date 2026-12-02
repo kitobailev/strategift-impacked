@@ -230,6 +230,36 @@ function makeOfficeTextures(scene) {
     Px.canvas(scene, 'sf_' + name, 46, 52, function (ctx, w, h) { drawFilter(ctx, FF[name]); OUT(ctx, w, h); });
   });
 
+  // ---- pop-ups (Pod): self-service portal reminders that have grown legs. "YOUR PASSWORD HAS EXPIRED" -------------
+  function drawPopup(ctx, o) {
+    var by = o.bob || 0, bk = o.bk || { dx: 0, up: 0 }, fr = o.fr || { dx: 0, up: 0 };
+    if (o.ko) {                                                                         // closed: a flattened window
+      R(ctx, '#c8d0e0', 4, 40, 34, 11); R(ctx, '#3a6fd8', 4, 40, 34, 3); R(ctx, '#f4f8ff', 6, 44, 30, 6);
+      R(ctx, '#e8323a', 33, 40, 4, 3); R(ctx, '#1a1020', 14, 46, 3, 1); R(ctx, '#1a1020', 15, 45, 1, 3); R(ctx, '#1a1020', 24, 46, 3, 1); R(ctx, '#1a1020', 25, 45, 1, 3);
+      return;
+    }
+    R(ctx, '#4a5470', 14 + bk.dx, 40, 3, 8 - bk.up); R(ctx, '#1a1020', 12 + bk.dx, 48 - bk.up, 6, 4);   // little legs
+    R(ctx, '#4a5470', 21 + fr.dx, 40, 3, 8 - fr.up); R(ctx, '#1a1020', 20 + fr.dx, 48 - fr.up, 6, 4);
+    R(ctx, '#c8d0e0', 4, 12 + by, 31, 29); R(ctx, '#9aa4b8', 30, 12 + by, 5, 29);                         // the window
+    R(ctx, '#3a6fd8', 4, 12 + by, 31, 5); R(ctx, '#6a9af0', 4, 12 + by, 31, 1);                           // title bar
+    R(ctx, '#e8323a', 29, 13 + by, 5, 3); R(ctx, '#ffffff', 30, 14 + by, 3, 1);                           // the X you can never click
+    R(ctx, '#f4f8ff', 6, 18 + by, 27, 15);
+    R(ctx, '#f2c230', 8, 20 + by, 5, 5); R(ctx, '#1a1020', 10, 21 + by, 1, 2); R(ctx, '#1a1020', 10, 24 + by, 1, 1);   // warning sign
+    if (o.hurt) { R(ctx, P.dark, 16, 23 + by, 4, 1); R(ctx, P.dark, 23, 23 + by, 4, 1); R(ctx, P.dark, 18, 28 + by, 7, 1); }
+    else {
+      R(ctx, '#1a1020', 17, 22 + by, 3, 3); R(ctx, '#1a1020', 24, 22 + by, 3, 3); R(ctx, '#1a1020', 16, 20 + by, 4, 1); R(ctx, '#1a1020', 24, 20 + by, 4, 1);
+      R(ctx, '#1a1020', 18, 29 + by, 8, 1); R(ctx, '#1a1020', 17, 30 + by, 1, 1); R(ctx, '#1a1020', 26, 30 + by, 1, 1);   // a frown
+    }
+    R(ctx, '#3a6fd8', 11, 35 + by, 17, 4); R(ctx, '#ffffff', 17, 36 + by, 5, 2);                         // the OK button
+    if (o.arms === 'hold') { R(ctx, '#4a5470', 35, 26 + by, 4, 2); R(ctx, '#4a5470', 1, 26 + by, 4, 2); }
+    else if (o.arms === 'up') { R(ctx, '#4a5470', 2, 2, 2, 12); R(ctx, '#4a5470', 35, 2, 2, 12); R(ctx, '#f2c230', 0, 0, 39, 6); R(ctx, '#1a1020', 4, 2, 31, 2); }   // waving a big notification
+    else if (o.arms === 'slam') { R(ctx, '#4a5470', 35, 28, 5, 2); R(ctx, '#f2c230', 38, 20, 6, 18); R(ctx, '#1a1020', 40, 23, 2, 10); }
+    else { R(ctx, '#4a5470', 0, 28, 4, 2); R(ctx, '#4a5470', 35, 28, 4, 2); }
+  }
+  Object.keys(FF).forEach(function (name) {
+    Px.canvas(scene, 'pu_' + name, 44, 52, function (ctx, w, h) { drawPopup(ctx, FF[name]); OUT(ctx, w, h); });
+  });
+
   // ---- the dashboard (mini-boss) ---------------------------------------------------------------------
   Px.canvas(scene, 'dash_body', 76, 92, function (ctx, w, h) {
     R(ctx, '#2a3040', 4, 4, 68, 56); R(ctx, '#4a5470', 4, 4, 68, 3); R(ctx, '#1a1e2c', 66, 4, 6, 56); R(ctx, '#1a1e2c', 4, 54, 68, 6);

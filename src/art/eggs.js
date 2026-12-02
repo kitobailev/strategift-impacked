@@ -19,6 +19,22 @@ function makeEggTextures(scene) {
     [58, 96].forEach(function (x) { Px.disc(ctx, x, 59, 4, '#1a1020', '#1a1020'); R(ctx, '#9aa4b0', x - 1, 58, 2, 2); });
   });
 
+  // a rooftop billboard: a very pleased-looking person and some cash
+  Px.canvas(scene, 'egg_vinted', 154, 62, function (ctx, w, h) {
+    R(ctx, '#5a6070', 30, 50, 4, 12); R(ctx, '#5a6070', 120, 50, 4, 12); R(ctx, '#7a8090', 30, 50, 1, 12); R(ctx, '#7a8090', 120, 50, 1, 12);   // legs
+    R(ctx, '#1a1020', 0, 0, w, 52); R(ctx, '#f4f8ff', 2, 2, w - 4, 48); R(ctx, '#0aa6ae', 2, 2, 48, 48);
+    Px.disc(ctx, 26, 27, 14, '#f2b88c', '#d89c70');                                        // face
+    R(ctx, '#6a3a22', 12, 11, 28, 7); R(ctx, '#6a3a22', 12, 15, 4, 8); R(ctx, '#6a3a22', 36, 15, 4, 6);   // hair
+    R(ctx, '#1a1020', 19, 23, 3, 2); R(ctx, '#1a1020', 30, 23, 3, 2);                    // happy eyes
+    R(ctx, '#1a1020', 18, 22, 1, 1); R(ctx, '#1a1020', 22, 22, 1, 1); R(ctx, '#1a1020', 29, 22, 1, 1); R(ctx, '#1a1020', 33, 22, 1, 1);
+    R(ctx, '#ff8a8a', 15, 28, 4, 2); R(ctx, '#ff8a8a', 34, 28, 4, 2);                    // rosy cheeks
+    R(ctx, '#1a1020', 17, 30, 19, 8); R(ctx, '#ffffff', 18, 31, 17, 5);                  // an enormous grin
+    for (var x = 20; x < 35; x += 3) R(ctx, '#c8ccd8', x, 31, 1, 5);
+    R(ctx, '#e8323a', 20, 36, 13, 1);
+    [[40, 34, '#4aa85a'], [43, 31, '#5ac86a'], [46, 28, '#4aa85a']].forEach(function (n) { R(ctx, '#1a1020', n[0] - 1, n[1] - 1, 9, 14); R(ctx, n[2], n[0], n[1], 7, 12); R(ctx, '#d8f8d8', n[0] + 2, n[1] + 4, 3, 3); });   // fanned-out notes
+    Px.outline(ctx, w, h, G.PAL.outline);
+  });
+
   // a wall screen running the AI strategy bot
   Px.canvas(scene, 'egg_ai', 176, 88, function (ctx, w, h) {
     R(ctx, '#1a1020', 0, 0, w, h); R(ctx, '#0e1a2a', 3, 3, w - 6, h - 6);
@@ -73,6 +89,15 @@ var Eggs = {
     this.txt(s, x, 79, 'THE FERRARI OF', '8px', '#ffe24a');
     this.txt(s, x, 89, 'PEOPLE SYSTEMS', '8px', '#ffe24a');
     this.txt(s, x, 122, '0-60 IN 45 CLICKS', '8px', '#c8d0ff');
+  },
+
+  // Retail: a billboard on the roofs. base = the roof line
+  vinted: function (s, x, base) {
+    s.add.image(x, base, 'egg_vinted').setOrigin(0.5, 1).setDepth(-46);
+    var t = base - 62;
+    s.add.text(x + 26, t + 14, 'VINTED', { fontFamily: G.FONT, fontSize: '16px', color: '#0aa6ae' }).setOrigin(0.5).setDepth(-45.9);
+    s.add.text(x + 26, t + 28, 'MADE ME', { fontFamily: G.FONT, fontSize: '8px', color: '#1a1020' }).setOrigin(0.5).setDepth(-45.9);
+    s.add.text(x + 26, t + 41, 'MINTED', { fontFamily: G.FONT, fontSize: '16px', color: '#c8a020' }).setOrigin(0.5).setDepth(-45.9);
   },
 
   // Technology: the AI strategy bot, mid-answer

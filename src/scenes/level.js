@@ -1,5 +1,7 @@
 // Generic level scene. Each level is a definition in LEVEL_DEFS (src/levels/): world width, a build() that lays out
 // the street, and a list of encounters (screen-lock fights). This scene owns combat, effects, HUD and level flow.
+var POPUP_TAUNTS = ['YOUR PASSWORD HAS EXPIRED!', 'HAVE YOU UPDATED YOUR PROFILE?', 'MANDATORY TRAINING IS OVERDUE!', 'SESSION TIMED OUT!', 'PLEASE COMPLETE THIS SURVEY!'];
+
 class LevelScene extends Phaser.Scene {
   constructor() { super('Level'); }
 
@@ -76,7 +78,7 @@ class LevelScene extends Phaser.Scene {
     else if (spec.type === 'photographer') { f = new Photographer(this, x, y, { enc: encId }); this.boss = f; }
     else if (spec.type === 'cons')   f = new DeliveryMan(this, x, y, { enc: encId, tex: 'co_', hp: 3, alertChar: '~', score: 250, wander: true, taunt: spec.taunt === false ? null : "LET'S REWRITE THE VISION!" });
     else if (spec.type === 'reg')    f = new RiskRegister(this, x, y, { enc: encId, taunt: spec.taunt === false ? null : undefined });
-    else if (spec.type === 'hr')     f = new DeliveryMan(this, x, y, { enc: encId, tex: 'hr_', hp: 3, alertChar: '?', score: 250, taunt: spec.taunt === false ? null : 'HAS THE POLICY BEEN CHECKED?' });
+    else if (spec.type === 'hr')     f = new DeliveryMan(this, x, y, { enc: encId, tex: 'pu_', hp: 3, alertChar: '!', score: 250, taunt: spec.taunt === false ? null : POPUP_TAUNTS[Math.floor(Math.random() * POPUP_TAUNTS.length)] });   // Pod: portal pop-ups
     else if (spec.type === 'filter') f = new DeliveryMan(this, x, y, { enc: encId, tex: 'sf_', hp: spec.hp || 3, alertChar: '!', score: 250, taunt: spec.taunt === false ? null : 'FLAGGED AS SPAM!' });
     else if (spec.type === 'sci')    f = new DeliveryMan(this, x, y, { enc: encId, tex: 'sc_', hp: 3, alertChar: '?', score: 200, taunt: spec.taunt === false ? null : 'CONFIDENCE INTERVAL?' });
     else if (spec.type === 'senior') f = new DeliveryMan(this, x, y, { enc: encId, tex: 'ss_', hp: 5, alertChar: '?', score: 350, taunt: 'WHERE\'S YOUR P-VALUE?' });

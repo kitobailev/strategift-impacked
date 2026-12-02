@@ -33,6 +33,17 @@ var SPONSOR_POINTS = [
 ];
 // roadside banners at the famous bits of a marathon
 var MILE_BANNERS = { 13.1: 'HALFWAY!', 20: 'MILE 20: THE WALL!', 25: 'NEARLY THERE!' };
+// homemade placards waved by the crowd, halfway between mile markers (clear of the sponsor points, doors and banners)
+var CROWD_SIGNS = [
+  [MILE_X(1.5),  ['SUPPORT US!', 'THE OTHER', 'CHARITIES ARE', 'RUBBISH']],
+  [MILE_X(3.5),  ['GIFT AID IT!']],
+  [MILE_X(6.5), ['I DONATED £2.', "YOU'RE WELCOME"]],
+  [MILE_X(9.5), ['TAP HERE FOR', 'CONTACTLESS']],
+  [MILE_X(11.5), ["SMILE! YOU'RE", 'IN THE ANNUAL', 'REPORT']],
+  [MILE_X(16.5), ['FREE TOTE BAG', 'AT MILE 27']],
+  [MILE_X(18.5), ['THIS IS NOT A', 'DIRECT DEBIT', '(IT IS)']],
+  [MILE_X(23.5), ['WORST', 'PARADE', 'EVER']]
+];
 
 LEVEL_DEFS.marketing = {
   worldW: 5300,
@@ -59,6 +70,12 @@ LEVEL_DEFS.marketing = {
       s.add.image(MILE_X(i), my, 'milepost').setOrigin(0.5, 1).setDepth(my);
       s.add.text(MILE_X(i), my - 36, 'MILE ' + i, { fontFamily: G.FONT, fontSize: '8px', color: '#ffffff' }).setOrigin(0.5).setDepth(my + 1);
     }
+    CROWD_SIGNS.forEach(function (c, k) {
+      var bob = (k % 2) * 4;                                                   // not all held at the same height
+      s.add.rectangle(c[0], 96 + bob, 2, 26 - bob, 0x8a5a3a).setOrigin(0.5, 0).setDepth(-45.5);
+      s.add.text(c[0], 104 + bob, c[1], { fontFamily: G.FONT, fontSize: '8px', color: k % 3 === 1 ? '#d8282f' : '#1a1020', backgroundColor: '#fffbe8',
+        padding: { x: 3, y: 3 }, align: 'center', lineSpacing: 1 }).setOrigin(0.5, 1).setDepth(-43.5);
+    });
     Object.keys(MILE_BANNERS).forEach(function (m) {
       s.add.text(MILE_X(+m), 92, MILE_BANNERS[m], { fontFamily: G.FONT, fontSize: '8px', color: '#ffe24a', backgroundColor: '#8f1724', padding: { x: 4, y: 3 } })
         .setOrigin(0.5).setDepth(-43);

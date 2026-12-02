@@ -8,8 +8,8 @@ var CHARACTERS = [
   { id: 'deepa',  name: 'DEEPA',  hair: 'long',  pal: { skin: '#c98a5a', skinD: '#9c6540', hair: '#140c0a', shirt: '#8a4fd0', shirtD: '#5e32a0' }, hat: HAT_RED },
   { id: 'heather',name: 'HEATHER',hair: 'long',  pal: { hair: '#c8502a', shirt: '#1fa6a0', shirtD: '#14706c' }, hat: HAT_GRN },
   { id: 'keith',  name: 'KEITH',  hair: 'short', pal: {}, hat: HAT_RED },
-  { id: 'anita',  name: 'ANITA',  hair: 'long',  pal: { skin: '#8a5a3a', skinD: '#64402a', hair: '#140c0a', shirt: '#e0609a', shirtD: '#a43c70' }, hat: HAT_RED },
-  { id: 'kay',    name: 'KAY',    hair: 'long',  pal: { hair: '#e8d08a', shirt: '#e8c230', shirtD: '#b08e18', pants: '#2b2b3c', pantsD: '#1c1c28' }, hat: HAT_GRN },
+  { id: 'anita',  name: 'ANITA',  hair: 'long',  pal: { hair: '#140c0a', shirt: '#e0609a', shirtD: '#a43c70' }, hat: HAT_RED },
+  { id: 'kay',    name: 'KAY',    hair: 'long',  pal: { skin: '#d8a070', skinD: '#b07c50', hair: '#140c0a', shirt: '#e8c230', shirtD: '#b08e18', pants: '#2b2b3c', pantsD: '#1c1c28' }, hat: HAT_GRN },
   { id: 'helen',  name: 'HELEN',  hair: 'short', pal: { hair: '#d8d8e0', shirt: '#b03040', shirtD: '#7a1f2c' }, hat: HAT_GRN },
   { id: 'nick',   name: 'NICK',   hair: 'bald',  pal: { skin: '#d89c70', skinD: '#b07848', shirt: '#2a3f8f', shirtD: '#1c2a63', pants: '#5a4630', pantsD: '#3e2f20' }, hat: HAT_RED },
   { id: 'jane',   name: 'JANE',   hair: 'long',  pal: { hair: '#6a3a22', shirt: '#a8a0e8', shirtD: '#7468b8' }, hat: HAT_RED }
@@ -39,7 +39,7 @@ var CHARACTER_TAGLINE = { nick: 'HYPER MODE: 2X GAME SPEED!' };
 // A strategy needs every directorate's section; each level's clue is that directorate's contribution.
 var LEVELS = [   // `intro` is the story card shown when the level starts (Keith's own text: keep it verbatim)
   { id: 'people',     name: 'PEOPLE (POD)',            blurb: 'THE HR PORTAL',          clue: 'HOLIDAY APPROVED',
-    intro: "It's nearly Christmas, and there's still annual leave to book. Get your holiday request through the self-service portal, and don't let the HR advisers slow you down." },
+    intro: "It's nearly Christmas, and there's still annual leave to book. Get your holiday request through the self-service portal, and don't let the HR system slow you down." },
   { id: 'technology', name: 'TECHNOLOGY',              blurb: 'THE PHISHING LURE',      clue: 'A WORKING LAPTOP',
     intro: "The tech directorate takes cybersecurity very seriously, so it's your job to test it. Build the most convincing phishing email you can, and see whether the spam filters are fooled." },
   { id: 'finance',    name: 'FINANCE, RISK & LEGAL',   blurb: 'THE BASEMENT ARCHIVE',   clue: 'HIGH-LEVEL PLAN SIGN-OFF',

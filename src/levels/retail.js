@@ -1,7 +1,7 @@
 // Level 5: Retail. A scrolling high street of (a lot of) shops. No puzzle: jump flat-pack boxes, shove door-blockers,
 // then beat the rogue Christmas tree in the car park.
 var SHOP_NAMES = {
-  furn:   ['SOFA GOOD', 'FLATPACKS', 'CHAIR-ITY', 'BED HEADS', 'LOUNGERS', 'DESK-TOP'],
+  furn:   ['SETTEE UP', 'FLATPACKS', 'CHAIR-ITY', 'BED HEADS', 'LOUNGERS', 'DESK-TOP'],
   elec:   ['WATTS UP', 'OHM SWEET', 'VOLT FACE', 'PLUG PLAY', 'BYTE SIZE', 'AMP-LIFY'],
   char:   ['NEARLY NEW', 'PRE-LOVED', 'GIFT-A-LOT', 'HEART+SOLE', '2ND CHANCE', 'SWAP SHOP'],
   online: ['CLICK&GO', 'WWW SHOP', 'ADD2CART', 'ONLINE', 'BUY NOW', 'FREE P&P']
@@ -23,17 +23,23 @@ LEVEL_DEFS.retail = {
 
     // the high street: shops with a gap between each so the parallax shows through
     for (i = 0; i < shops; i++) {
+      if (i === 12 || i === 13) continue;                                   // a gap in the parade: the billboard goes here
       var t = types[i % types.length], v = (i >> 3) & 1, fx = i * SHOP_SPACING + 8, names = SHOP_NAMES[t];
       s.add.image(fx, BASE, 'shop_' + t + v).setOrigin(0, 1).setDepth(-45);
-      s.add.text(fx + SHOP_W / 2, BASE - SHOP_H + 14, names[(i * 5 + (i >> 2)) % names.length], {
+      s.add.text(fx + SHOP_W / 2, BASE - SHOP_H + 14, i === 4 ? 'SOFAS' : names[(i * 5 + (i >> 2)) % names.length], {
         fontFamily: G.FONT, fontSize: '8px', color: t === 'online' ? '#46d9ff' : '#ffe9a8'
       }).setOrigin(0.5).setDepth(-44);
     }
+    // Sofa So Good: too good a name for the little sign plate, so it gets one on the roof
+    var sofa = 4 * SHOP_SPACING + 8 + SHOP_W / 2;
+    s.add.text(sofa, BASE - SHOP_H + 1, 'SOFA SO GOOD', { fontFamily: G.FONT, fontSize: '8px', color: '#ffe24a', backgroundColor: '#8f1724', padding: { x: 4, y: 3 } })
+      .setOrigin(0.5, 1).setDepth(-44);
+    Eggs.vinted(s, 12 * SHOP_SPACING + 8 + 88, BASE);
     s.add.image(arenaX, BASE + 2, 'shop_car').setOrigin(0, 1).setDepth(-45);
     s.add.text(arenaX + 192, BASE - 72, 'CAR PARK', { fontFamily: G.FONT, fontSize: '16px', color: '#1a1020' }).setOrigin(0.5).setDepth(-44);
     s.carFull = s.add.text(arenaX + 192, BASE - 40, 'FULL', { fontFamily: G.FONT, fontSize: '8px', color: '#ff4a4a' }).setOrigin(0.5).setDepth(-44);
 
-    for (x = 160; x < arenaX; x += 288) s.add.image(x, G.LANE_TOP - 4, 'lamp').setOrigin(0.5, 1).setDepth(G.LANE_TOP - 4);
+    for (x = 160; x < arenaX; x += 288) if (Math.abs(x - 1256) > 90) s.add.image(x, G.LANE_TOP - 4, 'lamp').setOrigin(0.5, 1).setDepth(G.LANE_TOP - 4);
 
     // flat-pack boxes: hop over them (or wedge yourself against a wall of them and learn about jumping)
     s.addBox(330, 178, 's');
