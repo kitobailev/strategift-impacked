@@ -100,7 +100,9 @@ class DeliveryMan {
     var sp = this.sprite;
     sp.setTexture(this.tex + this.frame()).setFlipX(this.face < 0);
     sp.setPosition(Math.round(this.x), Math.round(this.y - this.z)).setDepth(this.y);
-    if (this.flash > 0) sp.setTintFill(0xffffff); else sp.clearTint();
+    if (this.flash > 0) sp.setTintFill(0xffffff);
+    else if (this.state === 'windup' && Math.floor(this.t * 14) % 2 === 0) sp.setTint(0xff7070);    // about to swing: flash red
+    else sp.clearTint();
     sp.setAlpha(this.state === 'ko' && this.t > 1.0 && Math.floor(this.t * 20) % 2 === 0 ? 0.3 : 1);
     this.shadow.setPosition(Math.round(this.x), Math.round(this.y)).setVisible(this.state !== 'ko' || this.t < 1.0);
     this.alert.setVisible(this.state === 'windup').setPosition(Math.round(this.x), Math.round(this.y - 56)).setDepth(2000);

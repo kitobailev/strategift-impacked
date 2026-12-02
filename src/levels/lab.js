@@ -8,7 +8,7 @@ LEVEL_DEFS.research = {
   ground: 'ground_lab',
   clueName: 'CURE FOR HEART DISEASE',
   // the Chief Scientist's boss card appears as you reach the ethics committee at the end of the lab
-  cards: [{ x: 3290, title: BOSS_INTROS.research.title, sub: BOSS_INTROS.research.sub, text: BOSS_INTROS.research.text }],
+  cards: [{ x: 3110, title: BOSS_INTROS.research.title, sub: BOSS_INTROS.research.sub, text: BOSS_INTROS.research.text }],
   doors: [
     { x: 1352, label: 'SAMPLE STORE', theme: { wall: 'wall_arch', ground: 'ground_arch' } },
     { x: 2212, label: 'COLD ROOM',    theme: { wall: 'wall_tech', ground: 'ground_tech' } }
@@ -94,6 +94,12 @@ LEVEL_DEFS.research = {
     s.time.delayedCall(3000, function () { if (L.bubble === b) { b.destroy(); L.bubble = null; L.chair.setTexture('npc_idle'); } });
   },
 
+  // the Chief Scientist is beaten: now she'll hear your answer at the ethics committee
+  onBossDown: function (s) {
+    s.lab.bossDown = true;
+    this.say(s, 'THE COMMITTEE WILL SEE YOU NOW. WHAT IS THE 95% CI?', false);
+  },
+
   // Attack on an answer pad: commit to a confidence interval
   onAttack: function (s) {
     var L = s.lab, pad = L.solved ? null : this.padUnder(s);
@@ -129,6 +135,8 @@ LEVEL_DEFS.research = {
     { id: 'R1', x: 430,  waves: [[{ type: 'sci', side: 'R', y: 176 }], [{ type: 'sci', side: 'R', y: 160 }, { type: 'sci', side: 'R', y: 192 }]] },
     { id: 'R2', x: 1180, waves: [[{ type: 'sci', side: 'R', y: 170 }, { type: 'sci', side: 'L', y: 190 }], [{ type: 'sci', side: 'R', y: 160 }, { type: 'sci', side: 'R', y: 185 }, { type: 'sci', side: 'L', y: 175 }]] },
     { id: 'R3', x: 2000, waves: [[{ type: 'senior', side: 'R', y: 178 }], [{ type: 'sci', side: 'R', y: 165 }, { type: 'sci', side: 'L', y: 190 }]] },
+    { id: 'BOSS', x: 3120, lockAt: 3100, boss: true, name: 'CHIEF SCIENTIST',
+      waves: [[{ make: makeChiefScientist, x: 3440, y: 182 }]] },
     { id: 'R4', x: 2880, waves: [[{ type: 'sci', side: 'R', y: 165 }, { type: 'senior', side: 'R', y: 190 }], [{ type: 'sci', side: 'L', y: 175 }, { type: 'sci', side: 'R', y: 180 }]] }
   ]
 };

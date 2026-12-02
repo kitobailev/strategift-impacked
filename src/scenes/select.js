@@ -84,7 +84,7 @@ class SelectScene extends Phaser.Scene {
     this.leaving = true; State.setChar(this.sel); Sfx.unlock(); Sfx.start();
     var m = /[?&]level=(\d+)/.exec(location.search);                      // ?level=4 starts a run at level 4 (handy for testing)
     State.levelIndex = m ? Math.min(LEVELS.length - 1, Math.max(0, parseInt(m[1], 10) - 1)) : 0;
-    State.clues = {}; State.score = 0;                                     // a fresh run
+    State.clues = {}; State.score = 0; State.prologueSeen = false; State.pinged = null;                                   // a fresh run
     this.cameras.main.fadeOut(350, 0, 0, 0);
     this.cameras.main.once('camerafadeoutcomplete', function () { this.scene.start('Level'); }, this);
   }

@@ -154,7 +154,7 @@ class Controls {
     this.stickKnob.setPosition(Math.round(kx), Math.round(ky)).setAlpha(active ? 1 : 0.55);
     this.btns.forEach(function (b, i) {
       var down = b.id !== null;
-      this.btnImgs[i].setTexture('ui_' + b.name + (down ? '_dn' : '')).setAlpha(down ? 1 : 0.7);
+      this.btnImgs[i].setTexture('ui_' + b.name + (down ? '_dn' : '')).setAlpha(down ? 1 : 0.5);      // see-through until pressed, so pads underneath stay visible
     }, this);
   }
 }

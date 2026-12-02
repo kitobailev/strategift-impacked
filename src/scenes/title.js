@@ -28,21 +28,51 @@ class TitleScene extends Phaser.Scene {
       fontFamily: G.FONT, fontSize: '8px', color: '#ffe9a8'
     }).setOrigin(0.5).setShadow(1, 1, '#1a1020', 0, false, true).setDepth(10);
 
-    var touch = this.sys.game.device.input.touch || /[?&]touch=1/.test(location.search);
-    this.prompt = this.add.text(W / 2, 150, touch ? 'TAP TO START' : 'PRESS ENTER OR CLICK', {
-      fontFamily: G.FONT, fontSize: '8px', color: '#ffffff'
-    }).setOrigin(0.5).setShadow(1, 1, '#1a1020', 0, false, true).setDepth(10);
+    // menu: CONTINUE (if a run is saved), NEW GAME, and the screen-shake option. Tap a line, or arrows + Enter.
+    var saved = State.savedRun();
+    this.items = [];
+    if (saved) this.items.push({ key: 'continue', label: function () { return 'CONTINUE: LEVEL ' + (saved.level + 1) + ' ' + LEVELS[saved.level].name; }, run: saved });
+    this.items.push({ key: 'new', label: function () { return saved ? 'NEW GAME' : 'START'; } });
+    this.items.push({ key: 'calm', label: function () { return 'SCREEN SHAKE: ' + (State.calm ? 'OFF' : 'ON'); } });
+    this.sel = 0;
+    this.items.forEach(function (it, i) {
+      it.txt = self.add.text(W / 2, 146 + i * 14, '', { fontFamily: G.FONT, fontSize: '8px', color: '#ffffff' })
+        .setOrigin(0.5).setShadow(1, 1, '#1a1020', 0, false, true).setDepth(10)
+        .setInteractive({ useHandCursor: true }).on('pointerdown', function (p, lx, ly, ev) { ev.stopPropagation(); self.sel = i; self.choose(); });
+    });
+    this.refreshMenu();
 
     this.add.text(W / 2, 208, '© 2026 PARTY EDITION', {
       fontFamily: G.FONT, fontSize: '8px', color: '#c8d0ff'
     }).setOrigin(0.5).setShadow(1, 1, '#1a1020', 0, false, true).setDepth(10);
 
     this.snow = this.makeSnow();
+    Sfx.music('jingle');
 
-    this.input.on('pointerdown', this.begin, this);
+    this.input.on('pointerdown', function (p, over) { if (!over || !over.length) self.choose(); });   // tap anywhere else = the highlighted line
     this.input.keyboard.on('keydown', function (e) {
-      if (['ENTER', ' ', 'Z', 'X', 'J', 'K', 'C'].indexOf(e.key.toUpperCase()) >= 0) self.begin();
+      var k = e.key.toUpperCase();
+      if (k === 'ARROWUP' || k === 'W') { self.sel = (self.sel + self.items.length - 1) % self.items.length; self.refreshMenu(); Sfx.swing(); }
+      else if (k === 'ARROWDOWN' || k === 'S') { self.sel = (self.sel + 1) % self.items.length; self.refreshMenu(); Sfx.swing(); }
+      else if (['ENTER', ' ', 'Z', 'X', 'J', 'K', 'C'].indexOf(k) >= 0) self.choose();
     });
+  }
+
+  refreshMenu() {
+    var self = this;
+    this.items.forEach(function (it, i) {
+      var on = i === self.sel;
+      it.txt.setText((on ? '> ' : '') + it.label() + (on ? ' <' : '')).setColor(on ? '#ffe24a' : '#c8d0ff');
+    });
+  }
+
+  choose() {
+    var it = this.items[this.sel];
+    if (!it || this.starting) return;
+    Sfx.unlock();
+    if (it.key === 'calm') { State.setCalm(!State.calm); this.refreshMenu(); Sfx.pickup(); if (!State.calm) this.cameras.main.shake(200, 0.006); return; }
+    if (it.key === 'continue') { State.resumeRun(it.run); this.begin('Level'); }
+    else this.begin('Select');
   }
 
   makeSnow() {
@@ -55,13 +85,13 @@ class TitleScene extends Phaser.Scene {
     return flakes;
   }
 
-  begin() {
+  begin(next) {
     if (this.starting) return;
     this.starting = true;
     Sfx.unlock(); Sfx.start();
     if (this.sys.game.device.input.touch) { try { this.scale.startFullscreen(); } catch (e) { /* not supported (iOS) */ } }
     this.cameras.main.fadeOut(350, 0, 0, 0);
-    this.cameras.main.once('camerafadeoutcomplete', function () { this.scene.start('Select'); }, this);
+    this.cameras.main.once('camerafadeoutcomplete', function () { this.scene.start(next || 'Select'); }, this);
   }
 
   update(time, delta) {
@@ -69,7 +99,8 @@ class TitleScene extends Phaser.Scene {
     this.clock += dt; this.scroll += dt * 48;
     this.backdrop.update(this.scroll);
     this.hero.setTexture(this.heroTex + 'walk' +[0, 1, 2, 1][Math.floor(this.clock * 10) % 4]);
-    this.prompt.setVisible(this.starting ? Math.floor(this.clock * 16) % 2 === 0 : Math.floor(this.clock * 2.2) % 2 === 0);
+    var cur = this.items[this.sel].txt;
+    cur.setVisible(this.starting ? Math.floor(this.clock * 16) % 2 === 0 : Math.floor(this.clock * 2.2) % 3 !== 0);
     this.snow.forEach(function (f) {
       f.y += f.vy * dt; f.x += Math.sin(this.clock + f.ph) * 8 * dt - 6 * dt;
       if (f.y > G.H) { f.y = -2; f.x = Math.random() * G.W; }

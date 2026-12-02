@@ -5,7 +5,7 @@ Single-player 16-bit-style side-scrolling beat-'em-up. Phaser 3 (CDN), plain Jav
 ## Run
 - Double-click `index.html`, or serve the folder: `python -m http.server 8765` then open http://localhost:8765
 - Add `?touch=1` to force the touch overlay on desktop.
-- Needs internet for Phaser + the "Press Start 2P" font (both CDN). Vendor them into `/lib` before an offline party.
+- Phaser 3.80.1 (MIT) and the "Press Start 2P" font (SIL OFL, licence in `lib/`) are bundled in `lib/`, so no CDN is needed.
 
 ## Controls
 | | Keyboard | Touch |
@@ -14,8 +14,15 @@ Single-player 16-bit-style side-scrolling beat-'em-up. Phaser 3 (CDN), plain Jav
 | Attack (3-hit combo) | Z / J / C | Red button |
 | Jump (attack in air = kick) | Space / X / K | Green button |
 | Throw held weapon | V / L / Shift | Blue button |
-| Back to title | Esc | X chip (top right) |
+| Spin attack (hits all round you, costs a little health) | Attack + Jump together | Red + green together |
+| Back to title (press twice) | Esc | X chip (top right) |
 | Sound on/off | M | Speaker chip (top right) |
+
+## Title screen
+CONTINUE resumes a saved run (the game saves at the start of every level, so a locked phone or a closed tab only loses the current level), NEW GAME starts again, and SCREEN SHAKE turns the camera shake off (remembered). Music: public-domain carols (Jingle Bells, Deck the Halls, We Wish You a Merry Christmas) and an original boss riff, all synthesised in `src/audio/sfx.js`; the mute chip silences everything.
+
+## Bosses
+Retail: the Rogue Christmas Tree. Marketing: the finish-line photographer. Research: the Chief Scientist (fight her, then answer at the ethics committee). Health: the Chief Consultant (beat them, or finish the strategy first; while they're standing their red pen sends a pinned section back every so often). Technology: the Executive Group. The chiefs are armoured (only every third hit staggers them) and throw question marks / red pens you jump. Enemies flash red just before they swing.
 
 ## Doors and side rooms
 Each level (except the finale) has two doors. Stand at one against the back wall and hold UP for a moment to fade into a small side room (new look, a title, presents for points, a weapon and a mince pie). Hold UP at the EXIT door to return exactly where you left. The street is paused while you're inside, and doors don't work during a fight. Doors are listed per level in `doors: [...]` in `src/levels/*.js`; `src/entities/rooms.js` does the rest.
@@ -44,13 +51,16 @@ The on-screen stick and buttons only count as held while their finger is genuine
 Walk over one to pick it up (hands must be free). Attack uses it until it breaks: Spreadsheet, Strategy Scroll, Megaphone (big knockback), Laser Pointer (beam down your lane). Throw it (T / V) for extra damage; it lands on the floor with its remaining uses so you can grab it again.
 
 ## Clues
-Each level has a clue item (glowing, labelled) you collect to finish it. The seven, in order: **Retail** a magic wand (solves all our challenges; the car park barrier needs its magic), **Marketing** the wealthy philanthropist's phone number (appears once you hit the fundraising target), **Research** the cure for heart disease (earned by solving the confidence-interval puzzle), **Health** the final strategy, **People** holiday approved, **Technology** a working laptop (dropped by the Executive Group), **Finance** sign-off on the high-level plan (inside the budget cabinet). In the boardroom finale you place each one on its directorate's slot to assemble the paper.
+Each level has a clue item (glowing, labelled) you collect to finish it. The seven, in order: **Retail** a magic wand (solves all our challenges; the car park barrier needs its magic), **Marketing** the wealthy philanthropist's phone number (dropped when you beat the finish-line photographer), **Research** the cure for heart disease (earned by solving the confidence-interval puzzle), **Health** the final strategy, **People** holiday approved, **Technology** a working laptop (dropped by the Executive Group), **Finance** sign-off on the high-level plan (inside the budget cabinet). In the boardroom finale you place each one on its directorate's slot to assemble the paper.
 
 ## Level 3 puzzle
 Read the three lab notes (formula, mean, standard error: numbers change every run), work out mean +/- 2 x SE, and stand on the matching answer pad at the ethics committee. Wrong answers get explained (and summon more scientists).
 
-## Level 2 puzzle
-Pick up sponsor cards (carry up to 3), stand on the matching donor-type mat at a sponsor point (Individual / Company / Local Group) and press attack. Wrong mat = the sponsor grumbles and the card goes to the back of your hand.
+## Level 2 (the marathon)
+A full 26.2 miles, with a marker for every mile (HUD shows the mile and the total raised). The crowd chips in £100 a mile and £400 at the line. One sponsor card lies on the road before each of the three sponsor points (if you miss it, a supporter hands it to you). Stand on that sponsor's donor-type mat (Individual / Company / Local Group) and press attack; you can't pass a sponsor point until its card is in. Cross the line, beat the photographer, collect the philanthropist's number. Total: £8,000.
+
+## Story
+A prologue card before Level 1 sets up the mission (get the strategy approved by the Executive Group before the break). Before each later level a message from the Chief Exec arrives (the running gag: can it be a one-pager?), paid off on the final screen. Each level's intro card (Keith's text) has a one-line goal; each LEVEL CLEAR screen has an in-joke debrief; each level has its own game-over line. All in `PROLOGUE`, `EXEC_PINGS` and `LEVEL_STORY` in `src/data/game-data.js`.
 
 ## Levels 4-6
 - **Health:** poster says WHY, then WHAT, then HOW. Collect the three draft sections and place each in its slot on the whiteboard; a wrong slot summons a red-pen consultant. Consultants rewrite the vision boards as they fight.

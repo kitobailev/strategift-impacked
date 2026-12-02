@@ -10,10 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="preload" href="lib/PressStart2P.ttf" as="font" type="font/ttf" crossorigin>
 <style>
+  /* the pixel font ships with the game (SIL Open Font License: lib/OFL-PressStart2P.txt) */
+  @font-face { font-family:'Press Start 2P'; font-style:normal; font-weight:400; font-display:swap; src:url(lib/PressStart2P.ttf) format('truetype'); }
   html, body { margin:0; height:100%; background:#000; overflow:hidden;
     touch-action:none; -webkit-user-select:none; user-select:none;
     -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
@@ -28,7 +28,7 @@
 <div id="game"></div>
 <div id="rotate">ROTATE YOUR PHONE<br>TO LANDSCAPE</div>
 
-<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+<script src="lib/phaser.min.js"></script>   <!-- Phaser 3.80.1 (MIT licence), bundled so the game needs no CDN -->
 <script>
 // Offline support: once loaded online (https), the game keeps working with no signal. (On localhost add ?sw=1 to try it.)
 if ('serviceWorker' in navigator && (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]sw=1/.test(location.search))) {
@@ -58,6 +58,7 @@ if ('serviceWorker' in navigator && (!/^(localhost|127\.0\.0\.1)$/.test(location
     'src/entities/dummy.js',
     'src/entities/enemy.js',
     'src/entities/boss.js',
+    'src/entities/chiefs.js',
     'src/entities/weapon.js',
     'src/entities/clue.js',
     'src/entities/offices.js',

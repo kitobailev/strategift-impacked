@@ -28,7 +28,9 @@ LEVEL_DEFS.boardroom = {
   ground: 'ground_board',
   clueName: 'APPROVED PAPER',
   endLines: function (s) {
-    return ['APPROVED!', '', 'ALL SEVEN ITEMS PASS', 'UNANIMOUSLY', 'MEETING ADJOURNED', '', 'FINAL SCORE ' + String(State.score).padStart(6, '0'), 'HAPPY CHRISTMAS!'];
+    return ['APPROVED!', 'ALL SEVEN ITEMS PASS', 'UNANIMOUSLY', 'MEETING ADJOURNED', '',
+      { t: 'NEW MESSAGE FROM THE CHIEF EXEC: "Brilliant. Love it. Could we have it as a one-pager by January?"', c: '#8ec8e8' }, '',
+      'FINAL SCORE ' + String(State.score).padStart(6, '0'), { t: 'LOG OFF. HAPPY CHRISTMAS!', c: '#ffe24a' }];
   },
 
   build: function (s) {

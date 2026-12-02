@@ -6,14 +6,18 @@ class LevelScene extends Phaser.Scene {
   create() {
     var cam = this.cameras.main;
     this.def = LEVEL_DEFS[State.level().id] || LEVEL_DEFS._wip;
+    State.saveRun();                               // checkpoint: CONTINUE on the title screen resumes from this level
+    Sfx.music(LEVEL_MUSIC[State.levelIndex % LEVEL_MUSIC.length]);
+    if (State.calm) cam.shake = function () { return cam; };      // reduce-motion option: no screen shake anywhere
+    else if (Object.prototype.hasOwnProperty.call(cam, 'shake')) delete cam.shake;
     this.worldW = this.def.worldW;
     cam.setBounds(0, 0, this.worldW, G.H); cam.fadeIn(350);
     this.speed = State.speed();                    // 2 for Nick: everything runs twice as fast (movement, enemies, timers, tweens)
     this.time.timeScale = this.speed; this.tweens.timeScale = this.speed;
-    this.completed = false; this.bossDone = false; this.skipArmed = 0; this.card = null;
+    this.completed = false; this.bossDone = false; this.skipArmed = 0; this.menuArmed = 0; this.card = null; this.cardQueue = [];
     // A Phaser scene object is REUSED when a level restarts (retry, next level), but everything it created has been destroyed.
     // Anything cached on `this` from a previous run must be cleared here, or it points at dead objects and freezes the game.
-    this.panelTxt = null; this.prompt2 = null; this.carFull = null; this._bub = {}; this.regBudget = {}; this.gateHint = 0; this.waveSpawnedAt = 0;
+    this.panelTxt = null; this.prompt2 = null; this.carFull = null; this._bub = {}; this._pops = []; this.regBudget = {}; this.gateHint = 0; this.waveSpawnedAt = 0;
     (this.def.cards || []).forEach(function (c) { c.shown = false; });
     this.backdrop = addBackdrop(this, { ground: this.def.ground, wall: this.def.wall });
     this.slowCount = 0;
@@ -113,6 +117,7 @@ class LevelScene extends Phaser.Scene {
     this.lockCamera(e.lockAt);
     if (e.onStart) e.onStart(this);
     if (e.boss) {
+      Sfx.music('boss');
       var t = this.add.text(G.W / 2, 90, e.name + '!', { fontFamily: G.FONT, fontSize: '16px', color: '#ff4a4a', stroke: '#1a1020', strokeThickness: 4 })
         .setOrigin(0.5).setScrollFactor(0).setDepth(2600);
       this.tweens.add({ targets: t, alpha: 0, delay: 1400, duration: 500, onComplete: function () { t.destroy(); } });
@@ -145,8 +150,10 @@ class LevelScene extends Phaser.Scene {
 
   bossDefeated() {
     if (this.bossDone) return; this.bossDone = true;
+    Sfx.music(LEVEL_MUSIC[State.levelIndex % LEVEL_MUSIC.length]);
     var e = this.enc; if (e) e.done = true; this.enc = null;
     var bc = this.def.bossClue;
+    if (this.def.onBossDown) { this.unlockCamera(); this.def.onBossDown(this); return; }     // e.g. the boss is beaten, now finish the puzzle
     if (bc) {                                             // the boss drops the level's clue; collect it to finish
       this.unlockCamera();
       this.pickups.push(new ClueItem(this, Math.round(this.player.x + 40), 184, { tex: bc.tex, name: bc.name, onCollect: function (sc) { sc.time.delayedCall(900, function () { sc.completeLevel(); }); } }));
@@ -155,10 +162,11 @@ class LevelScene extends Phaser.Scene {
 
   completeLevel() {
     if (this.completed) return; this.completed = true;
+    Sfx.stopMusic(); Sfx.start();
     State.clues[State.level().id] = true;
     this.inputLocked = true;
     this.showOverlay(this.def.endLines ? this.def.endLines(this)
-      : ['LEVEL CLEAR!', '', 'CLUE FOUND:', this.def.clueName || '???', '', 'SCORE ' + String(State.score).padStart(6, '0')], this.nextLevel);
+      : ['LEVEL CLEAR!', 'CLUE FOUND: ' + (this.def.clueName || '???'), '', { t: (LEVEL_STORY[State.level().id] || {}).fact || '', c: '#8ec8e8' }, '', 'SCORE ' + String(State.score).padStart(6, '0')], this.nextLevel);
   }
 
   nextLevel() {
@@ -166,7 +174,7 @@ class LevelScene extends Phaser.Scene {
     State.levelIndex++;
     var cam = this.cameras.main; cam.fadeOut(350, 0, 0, 0);
     cam.once('camerafadeoutcomplete', function () {
-      if (State.levelIndex >= LEVELS.length) { State.levelIndex = 0; this.scene.start('Title'); } else this.scene.restart();
+      if (State.levelIndex >= LEVELS.length) { State.levelIndex = 0; State.clearRun(); this.scene.start('Title'); } else this.scene.restart();
     }, this);
   }
 
@@ -176,16 +184,19 @@ class LevelScene extends Phaser.Scene {
     cam.once('camerafadeoutcomplete', function () { State.score = Math.max(0, State.score - 500); this.scene.restart(); }, this);
   }
 
+  // lines: the first is the big headline; '' is a gap; a line may be { t, c } for a coloured, word-wrapped paragraph
   showOverlay(lines, action) {
-    var self = this, y = 58;
+    var self = this, items = [];
     this.add.rectangle(0, 0, G.W, G.H, 0x0a0e2a, 0.88).setOrigin(0).setScrollFactor(0).setDepth(3500);
     lines.forEach(function (ln, i) {
-      if (ln === '') { y += 8; return; }
-      var big = i === 0;
-      self.add.text(G.W / 2, y, ln, { fontFamily: G.FONT, fontSize: big ? '24px' : '8px', color: big ? '#ffe24a' : '#ffffff', stroke: '#1a1020', strokeThickness: big ? 5 : 2 })
-        .setOrigin(0.5).setScrollFactor(0).setDepth(3501);
-      y += big ? 36 : 16;
+      if (ln === '' || (ln && ln.t === '')) { items.push(8); return; }
+      var big = i === 0, txt = typeof ln === 'string' ? ln : ln.t, col = typeof ln === 'string' ? (big ? '#ffe24a' : '#ffffff') : ln.c;
+      items.push(self.add.text(G.W / 2, 0, txt, { fontFamily: G.FONT, fontSize: big ? '24px' : '8px', color: col, stroke: '#1a1020', strokeThickness: big ? 5 : 2,
+        align: 'center', wordWrap: { width: 340 }, lineSpacing: 4 }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(3501));
     });
+    var gap = function (it) { return typeof it === 'number' ? it : it.height + 6; };
+    var total = items.reduce(function (a, it) { return a + gap(it); }, 0), y = Math.max(8, Math.round((186 - total) / 2));
+    items.forEach(function (it) { if (typeof it !== 'number') it.setY(y); y += gap(it); });
     this.prompt2 = this.add.text(G.W / 2, 196, this.controls.touch ? 'TAP ATTACK TO CONTINUE' : 'PRESS ATTACK TO CONTINUE', { fontFamily: G.FONT, fontSize: '8px', color: '#c8d0ff' })
       .setOrigin(0.5).setScrollFactor(0).setDepth(3501);
     this.over = action; this.overAt = this.clock + 1.2;
@@ -251,6 +262,10 @@ class LevelScene extends Phaser.Scene {
   }
 
   popText(x, y, txt) {
+    // stack messages that would land on top of one another
+    var now = this.clock, pops = this._pops = (this._pops || []).filter(function (q) { return now - q.t < 0.7; });
+    for (var n = 0; n < 4 && pops.some(function (q) { return Math.abs(q.x - x) < 90 && Math.abs(q.y - y) < 10; }); n++) y -= 11;
+    pops.push({ x: x, y: y, t: now });
     var t = this.add.text(Math.round(x), Math.round(y), txt, {
       fontFamily: G.FONT, fontSize: '8px', color: '#ffe24a', stroke: '#1a1020', strokeThickness: 3
     }).setOrigin(0.5).setDepth(1600);
@@ -275,7 +290,7 @@ class LevelScene extends Phaser.Scene {
     var mk = function (x, y) { return self.add.text(x, y, '', ts).setScrollFactor(0).setDepth(2001).setShadow(1, 1, '#000', 0, false, true); };
     this.hudGfx = this.add.graphics().setScrollFactor(0).setDepth(2000);
     mk(8, 6).setText(State.char().name);
-    this.scoreTxt = mk(8, 18); this.clueTxt = mk(8, 30); this.shopTxt = mk(8, 42); this.weaponTxt = mk(8, 54);
+    this.scoreTxt = mk(8, 18); this.clueTxt = mk(8, 30).setVisible(false); this.shopTxt = mk(8, 30); this.weaponTxt = mk(8, 54);   // score + clues share a line
     this.weaponTxt.setColor('#ffe24a');
     this.bossTxt = this.add.text(G.W / 2, 178, '', { fontFamily: G.FONT, fontSize: '8px', color: '#ff8a8a' }).setOrigin(0.5)
       .setScrollFactor(0).setDepth(2001).setShadow(1, 1, '#000', 0, false, true);
@@ -288,17 +303,25 @@ class LevelScene extends Phaser.Scene {
 
   // ---- story cards: a paused panel of text (level intros, boss intros). Tap or press any key to carry on. -----------------
   showIntro() {
-    var lv = State.level(), last = State.levelIndex === LEVELS.length - 1, extra = null;
+    var lv = State.level(), last = State.levelIndex === LEVELS.length - 1, story = LEVEL_STORY[lv.id] || {}, extra = story.howto || null;
     if (State.levelIndex === 0) {                  // first level: a reminder of the controls, in terms of what's on screen
-      extra = this.controls.touch
-        ? 'RED BUTTON: PUNCH    GREEN: JUMP\nBLUE: THROW A WEAPON\nHOLD UP AT A DOOR TO GO IN'
-        : 'Z: PUNCH    SPACE: JUMP    V: THROW\nHOLD UP AT A DOOR TO GO IN';
+      extra = (this.controls.touch
+        ? 'RED: PUNCH   GREEN: JUMP   BLUE: THROW\nRED+GREEN TOGETHER: SPIN (COSTS HEALTH)'
+        : 'Z: PUNCH    SPACE: JUMP    V: THROW\nZ+SPACE TOGETHER: SPIN (COSTS HEALTH)') + '\nHOLD UP AT A DOOR TO GO IN' + (extra ? '\n' + extra : '');
+      if (!State.prologueSeen) {                   // the set-up for the whole story, once per run
+        State.prologueSeen = true;
+        this.showCard(PROLOGUE.title, PROLOGUE.sub, PROLOGUE.text, null, '#ffe24a', this.controls.touch ? 'TAP TO CONTINUE' : 'PRESS ANY KEY TO CONTINUE');
+      }
+    }
+    if (EXEC_PINGS[lv.id] && State.pinged !== lv.id) {    // the Chief Exec's latest message (once per level, not on every retry)
+      State.pinged = lv.id;
+      this.showCard('NEW MESSAGE', 'FROM: THE CHIEF EXEC', '"' + EXEC_PINGS[lv.id] + '"', null, '#8ec8e8', this.controls.touch ? 'TAP TO READ ON' : 'PRESS ANY KEY TO READ ON');
     }
     this.showCard(last ? 'FINAL BOSS' : 'LEVEL ' + (State.levelIndex + 1), lv.name, lv.intro, extra, '#ffe24a');
   }
 
   showCard(title, sub, text, extra, titleColour, promptText) {
-    if (this.card) return;
+    if (this.card) { this.cardQueue.push(Array.prototype.slice.call(arguments)); return; }     // one at a time: queue the rest
     var W = G.W, H = G.H, self = this, objs = [], d = 3700;
     var mk = function (str, style) { var t = self.add.text(W / 2, 0, str, Object.assign({ fontFamily: G.FONT, align: 'center' }, style)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(d + 2); objs.push(t); return t; };
     var parts = [];
@@ -332,6 +355,7 @@ class LevelScene extends Phaser.Scene {
     this.input.off('pointerdown', c.go); this.input.keyboard.off('keydown', c.go);
     c.objs.forEach(function (o) { o.destroy(); });
     this.card = null; this.controls.releaseAll(); Sfx.unlock(); Sfx.pickup();
+    if (this.cardQueue.length) this.showCard.apply(this, this.cardQueue.shift());
   }
 
   drawHud() {
@@ -339,7 +363,7 @@ class LevelScene extends Phaser.Scene {
     g.clear().fillStyle(0x1a1020).fillRect(72, 5, 84, 10);
     g.fillStyle(0x5a1520).fillRect(74, 7, 80, 6);
     g.fillStyle(hp > 0.3 ? 0x46d97a : 0xe8323a).fillRect(74, 7, Math.round(80 * hp), 6);
-    this.scoreTxt.setText('SCORE ' + String(State.score).padStart(6, '0'));
+    this.scoreTxt.setText(String(State.score).padStart(6, '0') + '  CLUES ' + State.clueCount() + '/' + State.clueTotal());
     this.clueTxt.setText('CLUES ' + State.clueCount() + '/' + State.clueTotal());
     this.guard('hudText', function () { this.shopTxt.setText(this.def.hudText && !this.area ? this.def.hudText(this) : (this.area ? 'SIDE ROOM' : '')); }.bind(this));
     this.weaponTxt.setText(p.weapon ? p.weapon.name + ' x' + p.wuses : '');
@@ -377,9 +401,16 @@ class LevelScene extends Phaser.Scene {
     var cam = this.cameras.main, dt = Math.min(delta, 50) / 1000;
     this.clock += dt;
     this.controls.consumeMute();
-    if (this.controls.consumeMenu() && !this.leaving) {
-      this.leaving = true; cam.fadeOut(250, 0, 0, 0);
-      cam.once('camerafadeoutcomplete', function () { this.scene.start('Title'); }, this);
+    if (this.controls.consumeMenu() && !this.leaving) {    // quitting needs a second press, so a stray tap can't end the run
+      if (this.menuArmed > this.clock) {
+        this.leaving = true; cam.fadeOut(250, 0, 0, 0);
+        cam.once('camerafadeoutcomplete', function () { this.scene.start('Title'); }, this);
+      } else {
+        this.menuArmed = this.clock + 2.5;
+        var qt = this.add.text(G.W / 2, 84, (this.controls.touch ? 'TAP X AGAIN' : 'PRESS ESC AGAIN') + ' TO QUIT\nTO THE TITLE SCREEN', { fontFamily: G.FONT, fontSize: '8px', color: '#ffe24a', stroke: '#1a1020', strokeThickness: 3, align: 'center' })
+          .setOrigin(0.5).setScrollFactor(0).setDepth(3800);
+        this.tweens.add({ targets: qt, alpha: 0, delay: 1800, duration: 600, onComplete: function () { qt.destroy(); } });
+      }
     }
     // dev shortcut: press skip twice (within 2.5s) to jump to the next level; the skipped level's clue is granted
     if (this.controls.consumeSkip() && !this.leaving) {
@@ -423,7 +454,7 @@ class LevelScene extends Phaser.Scene {
 
     if (this.player.dead && !this.over) {          // KO: let it sink in, then offer a retry
       this.koTimer += dt;
-      if (this.koTimer > 1.4) { this.inputLocked = true; this.showOverlay(['GAME OVER', '', 'THE HIGH STREET WINS', '', 'SCORE ' + String(State.score).padStart(6, '0')], this.retry); }
+      if (this.koTimer > 1.4) { this.inputLocked = true; this.showOverlay(['GAME OVER', '', (LEVEL_STORY[State.level().id] || {}).ko || 'TRY AGAIN', '', { t: 'YOU KEEP YOUR CLUES AND RESTART THIS LEVEL', c: '#8ec8e8' }, '', 'SCORE ' + String(State.score).padStart(6, '0')], this.retry); }
     }
     if (this.over && this.clock > this.overAt && (raw.attackPressed || raw.jumpPressed)) { var fn = this.over; this.over = null; fn.call(this); this.over = fn; }
     if (this.prompt2) this.prompt2.setVisible(Math.floor(this.clock * 2.2) % 2 === 0);

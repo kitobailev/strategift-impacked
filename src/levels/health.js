@@ -15,7 +15,7 @@ LEVEL_DEFS.health = {
   ground: 'ground_hosp',
   clueName: 'FINAL STRATEGY',
   // the Chief Consultant's boss card appears as you reach the strategy sign-off whiteboard
-  cards: [{ x: 2790, title: BOSS_INTROS.health.title, sub: BOSS_INTROS.health.sub, text: BOSS_INTROS.health.text }],
+  cards: [{ x: 2705, title: BOSS_INTROS.health.title, sub: BOSS_INTROS.health.sub, text: BOSS_INTROS.health.text }],
   doors: [
     { x: 720,  existing: true, ay: 66, label: 'LINEN STORE',   theme: { wall: 'wall_hr', ground: 'ground_hr' } },
     { x: 1720, existing: true, ay: 66, label: 'MEDICINE ROOM', theme: { wall: 'wall_arch', ground: 'ground_arch' } }
@@ -100,8 +100,14 @@ LEVEL_DEFS.health = {
     return true;
   },
 
+  // the Chief Consultant is beaten: no more red pen, finish the strategy in peace
+  onBossDown: function (s) {
+    if (!s.hl.solved) LevelKit.say(s, 'h', HEALTH_SLOT_X, 118, 'THE RED PEN HAS RUN OUT OF INK. FINISH THE STRATEGY!', 3000);
+  },
+
   solve: function (s) {
     var H = s.hl; H.solved = true; Sfx.start(); s.addScore(1500);
+    if (s.boss && s.boss.alive && s.boss.die) s.boss.die(1);          // signed off before the red pen got to it: the consultant storms off
     LevelKit.say(s, 'h', HEALTH_SLOT_X, 118, 'STRATEGY SIGNED OFF! THE DOOR IS OPEN.', 3000);
     s.tweens.add({ targets: [H.door, H.doorTxt], alpha: 0, duration: 800 });
     s.pickups.push(new ClueItem(s, HEALTH_DOOR_X + 150, 186, { tex: 'doc', name: 'FINAL STRATEGY', onCollect: function (sc) { sc.time.delayedCall(900, function () { sc.completeLevel(); }); } }));
@@ -110,6 +116,20 @@ LEVEL_DEFS.health = {
   update: function (s) {
     var H = s.hl;
     LevelKit.gate(s, HEALTH_DOOR_X - 10, function () { return H.solved; }, 'SIGN OFF THE STRATEGY FIRST!');
+    // the Chief Consultant's red pen: while they're up, every so often one pinned section gets sent back for a rewrite
+    var cc = s.boss;
+    if (cc && cc.alive && s.enc && s.enc.id === 'CC' && !H.solved) {
+      if (!H.penAt) H.penAt = s.clock + 10;
+      if (s.clock > H.penAt) {
+        H.penAt = s.clock + 10;
+        var k = [2, 1, 0].find(function (i) { return H.placed[i]; });
+        if (k !== undefined) {
+          H.placed[k] = false; H.stack.push(HEALTH_CARDS[k]);
+          H.board.texts[k].setText((k + 1) + '  ...').setColor('#d8282f'); H.slots[k].label.setText('SLOT ' + (k + 1));
+          LevelKit.say(s, 'h', HEALTH_SLOT_X, 118, 'RED PEN! ONE MORE REWRITE! (SECTION BACK IN YOUR HAND)', 2600); Sfx.nope();
+        }
+      }
+    }
     // consultants rewrite the nearest vision board while they're about
     if (s.enc && /^H/.test(s.enc.id) && s.clock > H.nextRewrite) {
       H.nextRewrite = s.clock + 3.2;
@@ -128,6 +148,8 @@ LEVEL_DEFS.health = {
       { id: 'H1', x: 430,  waves: [[C('R', 176)], [C('R', 160), C('R', 192)]] },
       { id: 'H2', x: 1100, waves: [[C('L', 170), C('R', 190)], [C('R', 160), C('R', 185), C('L', 175)]] },
       { id: 'H3', x: 1800, waves: [[C('R', 165), C('R', 190)], [C('L', 178), C('R', 170), C('R', 195)]] },
+      { id: 'CC', x: 2712, lockAt: 2690, boss: true, name: 'CHIEF CONSULTANT',
+        waves: [[{ make: makeChiefConsultant, x: 3030, y: 180 }]] },
       { id: 'H4', x: 2520, waves: [[C('R', 170), C('L', 190)], [C('R', 165), C('R', 190), C('L', 178)]] }
     ];
   })()

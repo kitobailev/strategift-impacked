@@ -48,6 +48,54 @@ var BOSS_INTROS = {
     text: 'The Chief Consultant insists on one more rewrite before the strategy can be signed off, so you\'ll need to finish the final version before the red pen gets to it.' }
 };
 
+// ---- Story layer --------------------------------------------------------------------------------------------
+// Written for a room that already knows the place: in-jokes, not facts. Keith's own level intros live in LEVELS[].intro.
+var PROLOGUE = {
+  title: 'PROLOGUE', sub: 'ONE LAST JOB BEFORE CHRISTMAS',
+  text: "It's the last week before the break. The new strategy is finished. Mostly. It just needs the Executive Group to " +
+        "approve it before everyone logs off. Annoyingly, every directorate has 'one small thing' they need from you first. " +
+        'Seven small things. How hard can it be?'
+};
+// The running gag: a message from the Chief Exec before each level (2-8), paid off in the finale.
+var EXEC_PINGS = {
+  marketing:  "Great start! Quick one: could the whole strategy fit on one page?",
+  research:   "Saw the 40-slide version. Loved it. Still thinking one page.",
+  health:     "Can we make it pop a bit more? Maybe put a heart on it.",
+  people:     "Are you around over Christmas? Joking! Unless you are?",
+  technology: "My laptop's died again. Could someone print the strategy? In colour.",
+  finance:    "Finance say the numbers are 'directionally fine'. Is that good?",
+  boardroom:  "See you in the meeting. Bring the one-pager!"
+};
+// per level: `howto` (one-line goal, yellow, on the intro card), `fact` (the debrief on the LEVEL CLEAR screen), `ko` (game-over line)
+var LEVEL_STORY = {
+  retail:     { howto: 'FIND THE MAGIC WAND TO OPEN THE BARRIER',
+                fact: 'The wand fixes everything. Retail have already asked if it can shift a three-piece suite by Saturday.',
+                ko: 'THE HIGH STREET WINS' },
+  marketing:  { howto: 'GRAB A SPONSOR CARD, STAND ON THE RIGHT\nDONOR MAT AT EACH SPONSOR POINT, ATTACK',
+                fact: "26.2 miles, £8,000 and a philanthropist's number. Comms want the finish-line photo for the newsletter. Please don't let them.",
+                ko: 'YOU HIT THE WALL' },
+  research:   { howto: 'READ THE 3 LAB NOTES, THEN STAND ON\nTHE RIGHT ANSWER PAD',
+                fact: "Statistically significant at last. The Chief Scientist says the cure is very promising, but needs 'further research'.",
+                ko: 'PEER REVIEW WAS BRUTAL' },
+  health:     { howto: 'PUT WHY, WHAT AND HOW IN THE RIGHT SLOTS',
+                fact: 'Why, then what, then how. In that order, for once. The strategy is final. Final final. FINAL_v7_USE_THIS_ONE.',
+                ko: 'SENT BACK FOR ANOTHER REWRITE' },
+  people:     { howto: 'FOLLOW THE STICKY NOTES TO BOOK YOUR LEAVE',
+                fact: "Leave approved! Set your out-of-office before anyone notices. And yes, you could finally do that 15-minute RevivR course.",
+                ko: 'LEAVE REQUEST DECLINED' },
+  technology: { howto: 'PICK THE SENDER, SUBJECT, REASON AND LINK\nAT THE FOUR STATIONS',
+                fact: 'A laptop that actually works. Meanwhile, half the Executive Group clicked your phishing link. Mandatory training for all.',
+                ko: 'YOU CLICKED THE LINK' },
+  finance:    { howto: 'MATCH 4 LEDGER ENTRIES TO LINES A-D,\nTHEN PICK THE CABINET CODE',
+                fact: 'Signed off! Finance would like to stress that this is a high-level plan, not a promise. Nothing is a promise.',
+                ko: 'LOST IN THE SMALL PRINT' },
+  boardroom:  { howto: 'STAND ON THE RIGHT ANSWER PAD, ATTACK.\nDON\'T LET THE AGENDA REACH 20',
+                fact: '', ko: 'THE MEETING RAN OVER' }
+};
+
+// background tune per level (src/audio/sfx.js SONGS); boss fights switch to 'boss'
+var LEVEL_MUSIC = ['jingle', 'deck', 'wish', 'jingle', 'deck', 'wish', 'deck', 'jingle'];
+
 var LEVEL_DEFS = {};       // filled by src/levels/*.js: how each level is built
 
 var State = {
@@ -71,6 +119,28 @@ var State = {
   speed: function () { return CHARACTER_SPEED[this.char().id] || 1; },          // whole-game speed multiplier for this hero
   level: function () { return LEVELS[this.levelIndex]; },
   clueCount: function () { return Object.keys(this.clues).length; },
-  clueTotal: function () { return LEVELS.length - 1; }   // every level except the final one yields a clue
+  clueTotal: function () { return LEVELS.length - 1; },  // every level except the final one yields a clue
+
+  // ---- the run is saved at the start of every level, so a locked phone or closed tab doesn't lose it -------------
+  saveRun: function () {
+    try { localStorage.setItem('xb.run', JSON.stringify({ level: this.levelIndex, clues: this.clues, score: this.score, char: this.char().id })); } catch (e) { /* ignore */ }
+  },
+  savedRun: function () {
+    try {
+      var r = JSON.parse(localStorage.getItem('xb.run') || 'null');
+      return r && r.level > 0 && r.level < LEVELS.length ? r : null;    // nothing worth continuing from level 1
+    } catch (e) { return null; }
+  },
+  clearRun: function () { try { localStorage.removeItem('xb.run'); } catch (e) { /* ignore */ } },
+  resumeRun: function (r) {
+    var i = CHARACTERS.findIndex(function (c) { return c.id === r.char; });
+    if (i >= 0) this.charIndex = i;
+    this.levelIndex = r.level; this.clues = r.clues || {}; this.score = r.score || 0;
+    this.prologueSeen = true; this.pinged = null;
+  },
+
+  // reduce-motion option: no screen shake (remembered)
+  calm: (function () { try { return localStorage.getItem('xb.calm') === '1'; } catch (e) { return false; } })(),
+  setCalm: function (on) { this.calm = on; try { localStorage.setItem('xb.calm', on ? '1' : '0'); } catch (e) { /* ignore */ } }
 };
 State.load();

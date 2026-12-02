@@ -1,5 +1,6 @@
 // Belt-scroller player: x = along the street, y = depth lane, z = height off the ground (jumps).
 var SPEED_X = 80, SPEED_Y = 46, JUMP_V = 175, GRAVITY = 580;
+var SPECIAL_COST = 6;
 var NO_INPUT = { mx: 0, my: 0, jumpPressed: false, attackPressed: false, throwPressed: false };
 
 var ATTACKS = [
@@ -13,7 +14,7 @@ class Player {
   constructor(scene, x, y) {
     this.s = scene;
     this.x = x; this.y = y; this.z = 0; this.vz = 0; this.prevX = x;
-    this.face = 1; this.state = 'idle'; this.t = 0; this.clock = 0;
+    this.face = 1; this.state = 'idle'; this.t = 0; this.clock = 0; this.lastA = -9; this.lastJ = -9;
     this.step = 0; this.buffered = false; this.hitSet = new Set();
     this.hp = 100; this.maxHp = 100; this.hurtT = 0; this.vx = 0; this.invuln = 0;
     this.tex = 'hero_' + State.char().id + '_';
@@ -61,6 +62,14 @@ class Player {
     this.setState('attack'); Sfx.swing();
   }
 
+  // SPIN: attack + jump together. Hits everything around you, but costs a little health (the classic arcade trade-off).
+  startSpecial() {
+    this.hp = Math.max(1, this.hp - SPECIAL_COST); this.z = 0; this.vz = 0;
+    this.hitSet.clear(); this.atk = null; this.setState('special'); this.invuln = Math.max(this.invuln, 0.5);
+    this.lastA = this.lastJ = -9; Sfx.pop(); this.s.popText(this.x, this.y - 60, 'SPIN!');
+    if (!State.hintedSpin) State.hintedSpin = true;
+  }
+
   startJumpKick() { this.hitSet.clear(); this.setState('jkick'); Sfx.swing(); }
 
   hurt(dir, dmg) {
@@ -94,6 +103,24 @@ class Player {
       this.y += inp.my * SPEED_Y * this.speedMul * dt;
       if (inp.mx !== 0 && this.state !== 'jkick') this.face = inp.mx > 0 ? 1 : -1;
       if (this.state === 'idle' || this.state === 'walk') this.state = (inp.mx || inp.my) ? 'walk' : 'idle';
+    }
+
+    if (inp.attackPressed) this.lastA = this.clock;
+    if (inp.jumpPressed) this.lastJ = this.clock;
+    if (this.clock - this.lastA < 0.15 && this.clock - this.lastJ < 0.15 && this.hp > SPECIAL_COST &&
+        (free || (this.state === 'attack' && this.t < 0.15)) && (this.state !== 'jump' || this.t < 0.15) && this.state !== 'jkick') {
+      this.startSpecial(); inp = NO_INPUT; air = false; free = false;
+    }
+    if (this.state === 'special') {
+      if (this.t > 0.08 && this.t < 0.4) {
+        var me = this;
+        s.foes.forEach(function (d) {
+          if (!d.alive || me.hitSet.has(d) || Math.abs(d.x - me.x) > 44 + (d.rw || 0) || Math.abs(d.y - me.y) > 16) return;
+          me.hitSet.add(d); var f0 = me.face; me.face = d.x >= me.x ? 1 : -1;
+          s.hitFoe(me, d, { dmg: 2, kb: 150, reach: 0, big: true }); me.face = f0;
+        });
+      }
+      if (this.t > 0.48) this.setState('idle');
     }
 
     if (inp.jumpPressed && !air && (this.state === 'idle' || this.state === 'walk')) {
@@ -153,6 +180,7 @@ class Player {
       case 'walk':   return t + 'walk' + [0, 1, 2, 1][Math.floor(this.clock * 10) % 4];
       case 'jump':   return t + 'jump';
       case 'jkick':  return t + 'jkick';
+      case 'special': return t + 'kick';
       case 'throw':  return t + 'punch';
       case 'attack': return t + (this.atk || ATTACKS[this.step]).frame;
       case 'hurt': case 'ko': return t + 'hurt';
@@ -163,7 +191,7 @@ class Player {
   draw() {
     var sp = this.sprite;
     sp.setTexture(this.frameKey());
-    sp.setFlipX(this.face < 0);
+    sp.setFlipX(this.state === 'special' ? Math.floor(this.t * 16) % 2 === 0 : this.face < 0);    // spinning
     sp.setPosition(Math.round(this.x), Math.round(this.y - this.z));
     sp.setDepth(this.y);
     sp.setAngle(this.state === 'ko' && this.z <= 0 ? -90 * this.face : 0);     // lies flat when KO'd

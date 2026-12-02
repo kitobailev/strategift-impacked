@@ -1,26 +1,18 @@
 // Offline support. On first (online) visit this stores the game's files, Phaser and the pixel font. After that the game
 // loads with no signal. Strategy: network first (so updates always arrive when online), cache as the fallback.
 // Only registers on https:// or localhost?sw=1 (see index.html).
-var CACHE = 'strategift-v1';
-var CDN_JS = 'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js';
-var FONT_CSS = 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap';
+// Phaser and the font are bundled in lib/, so everything is same-origin.
+var CACHE = 'strategift-v2';
 
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {
-    var c = await caches.open(CACHE), files = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
+    var c = await caches.open(CACHE), files = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'lib/phaser.min.js', 'lib/PressStart2P.ttf'];
     try {                                                     // every game script is listed in index.html's loader
       var html = await (await fetch('index.html', { cache: 'no-store' })).text();
       (html.match(/'src\/[^']+\.js'/g) || []).forEach(function (m) { files.push(m.slice(1, -1)); });
     } catch (err) { /* offline install: nothing to do */ }
     await Promise.all(files.map(function (f) { return c.add(new Request(f, { cache: 'reload' })).catch(function () {}); }));
 
-    try { var js = new Request(CDN_JS, { mode: 'no-cors' }); await c.put(js, await fetch(js)); } catch (err) { /* ignore */ }
-    try {                                                     // the font stylesheet and the font files it points at
-      var css = await fetch(FONT_CSS); var text = await css.clone().text();
-      await c.put(FONT_CSS, css);
-      var urls = (text.match(/url\((https:[^)]+)\)/g) || []).map(function (u) { return u.slice(4, -1); });
-      await Promise.all(urls.map(function (u) { return fetch(u).then(function (r) { return c.put(u, r); }).catch(function () {}); }));
-    } catch (err) { /* ignore */ }
     self.skipWaiting();
   })());
 });
