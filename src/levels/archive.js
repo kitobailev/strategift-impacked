@@ -1,4 +1,4 @@
-// Level 7: Finance, Risk and Legal. A dim basement archive. A locked budget cabinet needs the right reconciliation code.
+// Level 3: Finance, Risk and Legal. A dim basement archive. A locked budget cabinet needs the right reconciliation code.
 // The code is built from figures found in the ledgers: collect four ledger entries and match each to its budget line
 // (A Stationery, B Travel, C Training, D Software). Each correct match reveals that entry's figure. The code is the
 // figures in line order A, B, C, D. Enemies: risk registers that multiply when you get close, and legal clauses that

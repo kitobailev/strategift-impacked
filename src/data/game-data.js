@@ -35,22 +35,23 @@ CHARACTERS.sort(function (a, b) { return a.name.localeCompare(b.name); });      
 var CHARACTER_SPEED = { nick: 2 };
 var CHARACTER_TAGLINE = { nick: 'HYPER MODE: 2X GAME SPEED!' };
 
-// Order follows the brief + addenda. `clue` is filled in as each level is designed.
-var LEVELS = [   // `intro` is the story card shown when the level starts
-  { id: 'retail',     name: 'RETAIL',                  blurb: 'THE HIGH STREET',        clue: 'MAGIC WAND',
-    intro: 'Times are tough on the high street, but Christmas could give us a welcome lift. Reach the end of the road, dodging delivery drivers and flat-pack boxes along the way.' },
-  { id: 'marketing',  name: 'MARKETING & FUNDRAISING', blurb: 'THE SANTA DASH',         clue: "PHILANTHROPIST'S NUMBER",
-    intro: "You've signed up to run the marathon this year, but the route is busy and the fundraising doesn't stop at the finish line." },
-  { id: 'research',   name: 'RESEARCH',                blurb: 'THE CONFIDENCE INTERVAL LAB', clue: 'CURE FOR HEART DISEASE',
-    intro: "Science never stops, and the labs are busy. Keep an eye out for researchers chasing funding, and make sure you don't get caught in their questions." },
-  { id: 'health',     name: 'HEALTH',                blurb: 'THE HOSPITAL CORRIDOR',  clue: 'FINAL STRATEGY',
-    intro: 'The health strategy is being written at speed, and it has to be right. Watch out for endless requests for rewrites, and see if you can get the final version finished.' },
+// Play order (Keith, Dec 2026): the enablers first (people, kit, money), then the income, then the mission, then the Exec.
+// A strategy needs every directorate's section; each level's clue is that directorate's contribution.
+var LEVELS = [   // `intro` is the story card shown when the level starts (Keith's own text: keep it verbatim)
   { id: 'people',     name: 'PEOPLE (POD)',            blurb: 'THE HR PORTAL',          clue: 'HOLIDAY APPROVED',
     intro: "It's nearly Christmas, and there's still annual leave to book. Get your holiday request through the self-service portal, and don't let the HR advisers slow you down." },
   { id: 'technology', name: 'TECHNOLOGY',              blurb: 'THE PHISHING LURE',      clue: 'A WORKING LAPTOP',
     intro: "The tech directorate takes cybersecurity very seriously, so it's your job to test it. Build the most convincing phishing email you can, and see whether the spam filters are fooled." },
   { id: 'finance',    name: 'FINANCE, RISK & LEGAL',   blurb: 'THE BASEMENT ARCHIVE',   clue: 'HIGH-LEVEL PLAN SIGN-OFF',
     intro: "Down in the archive, the bean counters want every figure checked before the high-level plan can be signed off. Find the right reconciliation code to open the budget cabinet, and don't let the clauses slow you down." },
+  { id: 'marketing',  name: 'MARKETING & FUNDRAISING', blurb: 'THE SANTA DASH',         clue: "PHILANTHROPIST'S NUMBER",
+    intro: "You've signed up to run the marathon this year, but the route is busy and the fundraising doesn't stop at the finish line." },
+  { id: 'retail',     name: 'RETAIL',                  blurb: 'THE HIGH STREET',        clue: 'MAGIC WAND',
+    intro: 'Times are tough on the high street, but Christmas could give us a welcome lift. Reach the end of the road, dodging delivery drivers and flat-pack boxes along the way.' },
+  { id: 'health',     name: 'HEALTH',                blurb: 'THE HOSPITAL CORRIDOR',  clue: 'FINAL STRATEGY',
+    intro: 'The health strategy is being written at speed, and it has to be right. Watch out for endless requests for rewrites, and see if you can get the final version finished.' },
+  { id: 'research',   name: 'RESEARCH',                blurb: 'THE CONFIDENCE INTERVAL LAB', clue: 'CURE FOR HEART DISEASE',
+    intro: "Science never stops, and the labs are busy. Keep an eye out for researchers chasing funding, and make sure you don't get caught in their questions." },
   { id: 'boardroom',  name: 'THE EXECUTIVE GROUP',     blurb: 'THE MEETING NEVER ENDS', clue: null,
     intro: 'Your paper is on the agenda, but so is every other item, and the meeting shows no sign of ending. Get your paper approved and make it through to the close.' }
 ];
@@ -67,20 +68,34 @@ var BOSS_INTROS = {
 // Written for a room that already knows the place: in-jokes, not facts. Keith's own level intros live in LEVELS[].intro.
 var PROLOGUE = {
   title: 'PROLOGUE', sub: 'ONE LAST JOB BEFORE CHRISTMAS',
-  text: "It's the last week before the break. The new strategy is finished. Mostly. It just needs the Executive Group to " +
-        "approve it before everyone logs off. Annoyingly, every directorate has 'one small thing' they need from you first. " +
-        'Seven small things. How hard can it be?'
+  text: "It's the last week before the break. The strategy is nearly done: every directorate just owes you their section, " +
+        'and the Executive Group signs it off on Friday. Your Christmas leave starts the minute they do. First, you have ' +
+        'to book it. How hard can it be?'
 };
 // The running gag: a message from the Chief Exec before each level (2-8), paid off in the finale.
 var EXEC_PINGS = {
-  marketing:  "Great start! Quick one: could the whole strategy fit on one page?",
-  research:   "Saw the 40-slide version. Loved it. Still thinking one page.",
-  health:     "Can we make it pop a bit more? Maybe put a heart on it.",
-  people:     "Are you around over Christmas? Joking! Unless you are?",
   technology: "My laptop's died again. Could someone print the strategy? In colour.",
   finance:    "Finance say the numbers are 'directionally fine'. Is that good?",
+  marketing:  "Loving the progress! Quick one: could the whole strategy fit on one page?",
+  retail:     "Saw the 40-slide version. Loved it. Still thinking one page.",
+  health:     "Can we make it pop a bit more? Maybe put a heart on it.",
+  research:   "Are you around over Christmas? Joking! Unless you are?",
   boardroom:  "See you in the meeting. Bring the one-pager!"
 };
+// Where each directorate is with its section of the strategy: shown on the level's intro card (green)
+var SECTION_NOTES = {
+  people:     "THEIR SECTION: mid values refresh. So far it's three words and a stock photo of a handshake.",
+  technology: "THEIR SECTION: the roadmap's in a file nobody can open, because nobody has a working laptop.",
+  finance:    "THEIR SECTION: 'the budget IS the strategy'. They'll sign off a high-level plan, if it's high enough.",
+  marketing:  'THEIR SECTION: too busy running to write any OKRs. Objective: more money. Key result: more money.',
+  retail:     'THEIR SECTION: peak trading. The OKRs are on the back of a till roll, somewhere under a sofa.',
+  health:     "THEIR SECTION: the only directorate actually writing theirs, so it's on its seventh rewrite.",
+  research:   "THEIR SECTION: the 'why' for page one. They'd commit to a sentence, but they need more data.",
+  boardroom:  'THE WHOLE THING: seven sections, one meeting, zero one-pagers.'
+};
+// the strategy's contents page, shown after each level: what each directorate's section is called
+var SECTION_TITLES = { people: 'OUR PEOPLE', technology: 'DIGITAL & DATA', finance: 'MONEY & RISK', marketing: 'FUNDRAISING',
+                       retail: 'RETAIL', health: 'HEALTH', research: 'THE WHY (PAGE 1)' };
 // per level: `howto` (one-line goal, yellow, on the intro card), `fact` (the debrief on the LEVEL CLEAR screen), `ko` (game-over line)
 var LEVEL_STORY = {
   retail:     { howto: 'FIND THE MAGIC WAND TO OPEN THE BARRIER',
@@ -90,13 +105,13 @@ var LEVEL_STORY = {
                 fact: "26.2 miles, £8,000 and a philanthropist's number. Comms want the finish-line photo for the newsletter. Please don't let them.",
                 ko: 'YOU HIT THE WALL' },
   research:   { howto: 'READ THE 3 LAB NOTES, THEN STAND ON\nTHE RIGHT ANSWER PAD',
-                fact: "Statistically significant at last. The Chief Scientist says the cure is very promising, but needs 'further research'.",
+                fact: "Page one finally has its why. The Chief Scientist says the cure is very promising, but needs 'further research'.",
                 ko: 'PEER REVIEW WAS BRUTAL' },
   health:     { howto: 'PUT WHY, WHAT AND HOW IN THE RIGHT SLOTS',
-                fact: 'Why, then what, then how. In that order, for once. The strategy is final. Final final. FINAL_v7_USE_THIS_ONE.',
+                fact: 'Why, then what, then how. The strategy is final. Final final. FINAL_v7_USE_THIS_ONE. Apart from page one.',
                 ko: 'SENT BACK FOR ANOTHER REWRITE' },
   people:     { howto: 'FOLLOW THE STICKY NOTES TO BOOK YOUR LEAVE',
-                fact: "Leave approved! Set your out-of-office before anyone notices. And yes, you could finally do that 15-minute RevivR course.",
+                fact: "Leave approved! Provisionally. Now it's just six sections and one Exec meeting between you and the sofa.",
                 ko: 'LEAVE REQUEST DECLINED' },
   technology: { howto: 'PICK THE SENDER, SUBJECT, REASON AND LINK\nAT THE FOUR STATIONS',
                 fact: 'A laptop that actually works. Meanwhile, half the Executive Group clicked your phishing link. Mandatory training for all.',
@@ -110,6 +125,8 @@ var LEVEL_STORY = {
 
 // background tune per level (src/audio/sfx.js SONGS); boss fights switch to 'boss'
 var LEVEL_MUSIC = ['jingle', 'deck', 'wish', 'jingle', 'deck', 'wish', 'deck', 'jingle'];
+
+var LEVEL_ORDER_KEY = LEVELS.map(function (l) { return l.id; }).join(',');   // saves remember the order they were made in
 
 var LEVEL_DEFS = {};       // filled by src/levels/*.js: how each level is built
 
@@ -133,17 +150,17 @@ var State = {
   char: function () { return CHARACTERS[this.charIndex]; },
   speed: function () { return CHARACTER_SPEED[this.char().id] || 1; },          // whole-game speed multiplier for this hero
   level: function () { return LEVELS[this.levelIndex]; },
-  clueCount: function () { return Object.keys(this.clues).length; },
+  clueCount: function () { return LEVELS.slice(0, -1).filter(function (l) { return this.clues[l.id]; }, this).length; },
   clueTotal: function () { return LEVELS.length - 1; },  // every level except the final one yields a clue
 
   // ---- the run is saved at the start of every level, so a locked phone or closed tab doesn't lose it -------------
   saveRun: function () {
-    try { localStorage.setItem('xb.run', JSON.stringify({ level: this.levelIndex, clues: this.clues, score: this.score, char: this.char().id })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('xb.run', JSON.stringify({ order: LEVEL_ORDER_KEY, level: this.levelIndex, clues: this.clues, score: this.score, char: this.char().id })); } catch (e) { /* ignore */ }
   },
   savedRun: function () {
     try {
       var r = JSON.parse(localStorage.getItem('xb.run') || 'null');
-      return r && r.level > 0 && r.level < LEVELS.length ? r : null;    // nothing worth continuing from level 1
+      return r && r.order === LEVEL_ORDER_KEY && r.level > 0 && r.level < LEVELS.length ? r : null;    // not from level 1, nor from an old level order
     } catch (e) { return null; }
   },
   clearRun: function () { try { localStorage.removeItem('xb.run'); } catch (e) { /* ignore */ } },

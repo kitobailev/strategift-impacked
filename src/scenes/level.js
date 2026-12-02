@@ -17,7 +17,7 @@ class LevelScene extends Phaser.Scene {
     this.completed = false; this.bossDone = false; this.skipArmed = 0; this.menuArmed = 0; this.card = null; this.cardQueue = [];
     // A Phaser scene object is REUSED when a level restarts (retry, next level), but everything it created has been destroyed.
     // Anything cached on `this` from a previous run must be cleared here, or it points at dead objects and freezes the game.
-    this.panelTxt = null; this.prompt2 = null; this.carFull = null; this._bub = {}; this._pops = []; this.regBudget = {}; this.gateHint = 0; this.waveSpawnedAt = 0;
+    this.panelTxt = null; this.prompt2 = null; this.overObjs = null; this._eggs = []; this.carFull = null; this._bub = {}; this._pops = []; this.regBudget = {}; this.gateHint = 0; this.waveSpawnedAt = 0;
     (this.def.cards || []).forEach(function (c) { c.shown = false; });
     this.backdrop = addBackdrop(this, { ground: this.def.ground, wall: this.def.wall });
     this.slowCount = 0;
@@ -166,7 +166,20 @@ class LevelScene extends Phaser.Scene {
     State.clues[State.level().id] = true;
     this.inputLocked = true;
     this.showOverlay(this.def.endLines ? this.def.endLines(this)
-      : ['LEVEL CLEAR!', 'CLUE FOUND: ' + (this.def.clueName || '???'), '', { t: (LEVEL_STORY[State.level().id] || {}).fact || '', c: '#8ec8e8' }, '', 'SCORE ' + String(State.score).padStart(6, '0')], this.nextLevel);
+      : ['LEVEL CLEAR!', 'CLUE FOUND: ' + (this.def.clueName || '???'), '', { t: (LEVEL_STORY[State.level().id] || {}).fact || '', c: '#8ec8e8' }, '', 'SCORE ' + String(State.score).padStart(6, '0')],
+      this.def.endLines ? this.nextLevel : this.showContents);
+  }
+
+  // the strategy so far: a contents page with each directorate's section ticked off (or still TBC)
+  showContents() {
+    (this.overObjs || []).forEach(function (o) { o.destroy(); });
+    var rows = LEVELS.slice(0, -1).map(function (l, i) {
+      var t = (i + 1) + ' ' + SECTION_TITLES[l.id] + ' ', st = State.clues[l.id] ? ' DONE' : ' TBC';
+      while (t.length + st.length < 30) t += '.';
+      return { t: t + st, c: State.clues[l.id] ? '#7dff7a' : '#8a8fb0' };
+    });
+    var left = State.clueTotal() - State.clueCount();
+    this.showOverlay(['THE STRATEGY', 'CONTENTS', ''].concat(rows, ['', { t: left ? left + (left === 1 ? ' SECTION' : ' SECTIONS') + ' TO GO' : 'ALL IN. TIME TO MEET THE EXEC.', c: '#ffe24a' }]), this.nextLevel);
   }
 
   nextLevel() {
@@ -187,18 +200,21 @@ class LevelScene extends Phaser.Scene {
   // lines: the first is the big headline; '' is a gap; a line may be { t, c } for a coloured, word-wrapped paragraph
   showOverlay(lines, action) {
     var self = this, items = [];
-    this.add.rectangle(0, 0, G.W, G.H, 0x0a0e2a, 0.88).setOrigin(0).setScrollFactor(0).setDepth(3500);
+    var objs = this.overObjs = [];
+    objs.push(this.add.rectangle(0, 0, G.W, G.H, 0x0a0e2a, 0.88).setOrigin(0).setScrollFactor(0).setDepth(3500));
     lines.forEach(function (ln, i) {
       if (ln === '' || (ln && ln.t === '')) { items.push(8); return; }
       var big = i === 0, txt = typeof ln === 'string' ? ln : ln.t, col = typeof ln === 'string' ? (big ? '#ffe24a' : '#ffffff') : ln.c;
       items.push(self.add.text(G.W / 2, 0, txt, { fontFamily: G.FONT, fontSize: big ? '24px' : '8px', color: col, stroke: '#1a1020', strokeThickness: big ? 5 : 2,
         align: 'center', wordWrap: { width: 340 }, lineSpacing: 4 }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(3501));
+      objs.push(items[items.length - 1]);
     });
     var gap = function (it) { return typeof it === 'number' ? it : it.height + 6; };
     var total = items.reduce(function (a, it) { return a + gap(it); }, 0), y = Math.max(8, Math.round((186 - total) / 2));
     items.forEach(function (it) { if (typeof it !== 'number') it.setY(y); y += gap(it); });
     this.prompt2 = this.add.text(G.W / 2, 196, this.controls.touch ? 'TAP ATTACK TO CONTINUE' : 'PRESS ATTACK TO CONTINUE', { fontFamily: G.FONT, fontSize: '8px', color: '#c8d0ff' })
       .setOrigin(0.5).setScrollFactor(0).setDepth(3501);
+    objs.push(this.prompt2);
     this.over = action; this.overAt = this.clock + 1.2;
   }
 
@@ -304,35 +320,36 @@ class LevelScene extends Phaser.Scene {
   // ---- story cards: a paused panel of text (level intros, boss intros). Tap or press any key to carry on. -----------------
   showIntro() {
     var lv = State.level(), last = State.levelIndex === LEVELS.length - 1, story = LEVEL_STORY[lv.id] || {}, extra = story.howto || null;
-    if (State.levelIndex === 0) {                  // first level: a reminder of the controls, in terms of what's on screen
-      extra = (this.controls.touch
+    if (State.levelIndex === 0 && !State.prologueSeen) {     // the set-up for the whole story, once per run, with the controls
+      State.prologueSeen = true;
+      var keys = (this.controls.touch
         ? 'RED: PUNCH   GREEN: JUMP   BLUE: THROW\nRED+GREEN TOGETHER: SPIN (COSTS HEALTH)'
-        : 'Z: PUNCH    SPACE: JUMP    V: THROW\nZ+SPACE TOGETHER: SPIN (COSTS HEALTH)') + '\nHOLD UP AT A DOOR TO GO IN' + (extra ? '\n' + extra : '');
-      if (!State.prologueSeen) {                   // the set-up for the whole story, once per run
-        State.prologueSeen = true;
-        this.showCard(PROLOGUE.title, PROLOGUE.sub, PROLOGUE.text, null, '#ffe24a', this.controls.touch ? 'TAP TO CONTINUE' : 'PRESS ANY KEY TO CONTINUE');
-      }
+        : 'Z: PUNCH    SPACE: JUMP    V: THROW\nZ+SPACE TOGETHER: SPIN (COSTS HEALTH)') + '\nHOLD UP AT A DOOR TO GO IN';
+      this.showCard(PROLOGUE.title, PROLOGUE.sub, PROLOGUE.text, keys, '#ffe24a', this.controls.touch ? 'TAP TO CONTINUE' : 'PRESS ANY KEY TO CONTINUE');
     }
     if (EXEC_PINGS[lv.id] && State.pinged !== lv.id) {    // the Chief Exec's latest message (once per level, not on every retry)
       State.pinged = lv.id;
       this.showCard('NEW MESSAGE', 'FROM: THE CHIEF EXEC', '"' + EXEC_PINGS[lv.id] + '"', null, '#8ec8e8', this.controls.touch ? 'TAP TO READ ON' : 'PRESS ANY KEY TO READ ON');
     }
-    this.showCard(last ? 'FINAL BOSS' : 'LEVEL ' + (State.levelIndex + 1), lv.name, lv.intro, extra, '#ffe24a');
+    this.showCard(last ? 'FINAL BOSS' : 'LEVEL ' + (State.levelIndex + 1), lv.name, lv.intro, extra, '#ffe24a', null, SECTION_NOTES[lv.id]);
   }
 
-  showCard(title, sub, text, extra, titleColour, promptText) {
+  showCard(title, sub, text, extra, titleColour, promptText, note) {
     if (this.card) { this.cardQueue.push(Array.prototype.slice.call(arguments)); return; }     // one at a time: queue the rest
     var W = G.W, H = G.H, self = this, objs = [], d = 3700;
     var mk = function (str, style) { var t = self.add.text(W / 2, 0, str, Object.assign({ fontFamily: G.FONT, align: 'center' }, style)).setOrigin(0.5, 0).setScrollFactor(0).setDepth(d + 2); objs.push(t); return t; };
     var parts = [];
     parts.push(mk(title, { fontSize: '16px', color: titleColour || '#ffe24a', stroke: '#1a1020', strokeThickness: 4 }));
     if (sub) parts.push(mk(sub, { fontSize: sub.length > 17 ? '8px' : '16px', color: '#ffffff', stroke: '#1a1020', strokeThickness: sub.length > 17 ? 3 : 4 }));
-    if (text) parts.push(mk(text, { fontSize: '8px', color: '#e8eaff', wordWrap: { width: 318 }, lineSpacing: 5 }));
+    if (text) parts.push(mk(text, { fontSize: '8px', color: '#e8eaff', wordWrap: { width: 318 }, lineSpacing: 4 }));
+    if (note) parts.push(mk(note, { fontSize: '8px', color: '#7dff7a', wordWrap: { width: 318 }, lineSpacing: 4 }));
     if (extra) parts.push(mk(extra, { fontSize: '8px', color: '#ffe24a', lineSpacing: 4 }));
     var prompt = mk(promptText || (this.controls.touch ? 'TAP TO START' : 'PRESS ANY KEY TO START'), { fontSize: '8px', color: '#8ec8e8' });
     parts.push(prompt);
-    var total = parts.reduce(function (a, t) { return a + t.height + 9; }, -9), top = Math.max(8, Math.round((H - total) / 2)), y = top;
-    parts.forEach(function (t) { t.setY(y); y += t.height + 9; });
+    var gap = parts.length > 5 ? 7 : 9, sum = function () { return parts.reduce(function (a, t) { return a + t.height + gap; }, -gap); };
+    if (sum() + 22 > H - 4) { gap = 5; parts.forEach(function (t) { t.setLineSpacing(2); }); }        // a wordy card: squeeze it to fit
+    var total = sum(), top = Math.max(8, Math.round((H - total) / 2)), y = top;
+    parts.forEach(function (t) { t.setY(y); y += t.height + gap; });
     var shade = this.add.rectangle(0, 0, W, H, 0x05060f, 0.6).setOrigin(0).setScrollFactor(0).setDepth(d);
     var panel = this.add.rectangle(W / 2, top + total / 2, W - 24, total + 22, 0x0a0e2a, 0.96).setScrollFactor(0).setDepth(d + 1).setStrokeStyle(2, 0xf2c230);
     objs.push(shade, panel);
@@ -363,7 +380,7 @@ class LevelScene extends Phaser.Scene {
     g.clear().fillStyle(0x1a1020).fillRect(72, 5, 84, 10);
     g.fillStyle(0x5a1520).fillRect(74, 7, 80, 6);
     g.fillStyle(hp > 0.3 ? 0x46d97a : 0xe8323a).fillRect(74, 7, Math.round(80 * hp), 6);
-    this.scoreTxt.setText(String(State.score).padStart(6, '0') + '  CLUES ' + State.clueCount() + '/' + State.clueTotal());
+    this.scoreTxt.setText(String(State.score).padStart(6, '0') + '  STRATEGY ' + State.clueCount() + '/' + State.clueTotal());
     this.clueTxt.setText('CLUES ' + State.clueCount() + '/' + State.clueTotal());
     this.guard('hudText', function () { this.shopTxt.setText(this.def.hudText && !this.area ? this.def.hudText(this) : (this.area ? 'SIDE ROOM' : '')); }.bind(this));
     this.weaponTxt.setText(p.weapon ? p.weapon.name + ' x' + p.wuses : '');
@@ -449,14 +466,14 @@ class LevelScene extends Phaser.Scene {
       if (this.def.update && !this.over && !inRoom) this.guard('level', this.def.update.bind(this.def, this, dt));
       if (!this.over && !inRoom) this.guard('encounters', this.updateEncounters.bind(this));
       this.guard('doors', RoomKit.update.bind(RoomKit, this, dt, raw));          // doors in and out of side rooms
-      if (!inRoom && !this.over) this.checkCards();                              // boss/finale story cards
+      if (!inRoom && !this.over) { this.checkCards(); this.guard('eggs', Eggs.update.bind(Eggs, this)); }                              // boss/finale story cards
     }
 
     if (this.player.dead && !this.over) {          // KO: let it sink in, then offer a retry
       this.koTimer += dt;
       if (this.koTimer > 1.4) { this.inputLocked = true; this.showOverlay(['GAME OVER', '', (LEVEL_STORY[State.level().id] || {}).ko || 'TRY AGAIN', '', { t: 'YOU KEEP YOUR CLUES AND RESTART THIS LEVEL', c: '#8ec8e8' }, '', 'SCORE ' + String(State.score).padStart(6, '0')], this.retry); }
     }
-    if (this.over && this.clock > this.overAt && (raw.attackPressed || raw.jumpPressed)) { var fn = this.over; this.over = null; fn.call(this); this.over = fn; }
+    if (this.over && this.clock > this.overAt && (raw.attackPressed || raw.jumpPressed)) { var fn = this.over; this.over = null; fn.call(this); if (!this.over) this.over = fn; }
     if (this.prompt2) this.prompt2.setVisible(Math.floor(this.clock * 2.2) % 2 === 0);
     if (this.carFull) this.carFull.setVisible(Math.floor(this.clock * 1.5) % 2 === 0);
 

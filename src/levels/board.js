@@ -5,22 +5,22 @@
 // "any other business" attacker. AOB items keep interrupting (while one is next to you, A attacks instead of answering), and
 // the agenda creeps up over time: at 20 items the meeting never ends. Defeating AOB items defers them.
 // Each directorate's objection is answerable from what the clue IS (and the answers often echo earlier levels).
-var BOARD_SLOT_LABELS = ['RETAIL', 'MARKETING', 'RESEARCH', 'HEALTH', 'PEOPLE', 'TECHNOLOGY', 'FINANCE'];
+var BOARD_SLOT_LABELS = { retail: 'RETAIL', marketing: 'FUNDRAISING', research: 'RESEARCH', health: 'HEALTH', people: 'PEOPLE', technology: 'TECHNOLOGY', finance: 'FINANCE' };
 var AOB_TOPICS = ['AOB: PARKING', 'AOB: BISCUITS', 'AOB: THE PLANT', 'AOB: WIFI', 'AOB: DRESS CODE', 'AOB: LOST MUG', 'AOB: THERMOSTAT', 'AOB: THE LIFT', 'AOB: XMAS LUNCH', 'AOB: TEA ROTA'];
 var AGENDA_MAX = 20;
 // who sits where (texture prefix, title). Four women and four men, alternating along the table.
 var EXEC_SEATS = [['exi_', 'CMO'], ['exh_', 'CTO'], ['exf_', 'CFO'], ['exc_', 'CHAIR'], ['exg_', 'CEO'], ['exo_', 'COO'], ['exk_', 'GC'], ['exj_', 'CHRO']];
 
 // question + answers (the first answer is the right one; they're shuffled when shown). Answers are at most 19 characters.
-var OBJECTIONS = [
-  { q: 'WHAT DOES THE WAND DO?',           a: ['SOLVES EVERYTHING', 'UNJAMS THE PRINTER', 'FITS TREES IN CARS'] },
-  { q: 'HOW DOES THE NUMBER HELP?',        a: ['FUNDS THE PLAN', 'ORDERS US PIZZA', 'BOOKS A TAXI'] },
-  { q: 'WHY DOES THE CURE MATTER?',        a: ['BEATS HEART DISEASE', 'IMPROVES THE WIFI', 'SHORTENS MEETINGS'] },
-  { q: "WHAT'S THE STRATEGY'S SHAPE?",     a: ['WHY, WHAT, THEN HOW', 'HOW, WHY, THEN WHAT', 'JUST A BIG DECK'] },
-  { q: 'WILL THE TEAM GET A BREAK?',       a: ['HOLIDAY APPROVED!', 'NOT THIS YEAR', 'ASK IN JANUARY'] },
-  { q: 'CAN WE ACTUALLY DELIVER IT?',      a: ['YES, IT WORKS NOW', 'TRY TURNING IT OFF', 'AFTER 3 REBOOTS'] },
-  { q: 'IS FINANCE HAPPY?',                a: ['PLAN IS SIGNED OFF', 'WE LOST THE CODE', 'NO RISKS. HONEST.'] }
-];
+var OBJECTIONS = {   // keyed by level id; the agenda runs in the order the levels are played
+  people:     { q: 'WILL THE TEAM GET A BREAK?',       a: ['HOLIDAY APPROVED!', 'NOT THIS YEAR', 'ASK IN JANUARY'] },
+  technology: { q: 'CAN WE ACTUALLY DELIVER IT?',      a: ['YES, IT WORKS NOW', 'TRY TURNING IT OFF', 'AFTER 3 REBOOTS'] },
+  finance:    { q: 'IS FINANCE HAPPY?',                a: ['PLAN IS SIGNED OFF', 'WE LOST THE CODE', 'NO RISKS. HONEST.'] },
+  marketing:  { q: 'HOW DOES THE NUMBER HELP?',        a: ['FUNDS THE PLAN', 'ORDERS US PIZZA', 'BOOKS A TAXI'] },
+  retail:     { q: 'WHAT DOES THE WAND DO?',           a: ['SOLVES EVERYTHING', 'UNJAMS THE PRINTER', 'FITS TREES IN CARS'] },
+  health:     { q: "WHAT'S THE STRATEGY'S SHAPE?",     a: ['WHY, WHAT, THEN HOW', 'HOW, WHY, THEN WHAT', 'JUST A BIG DECK'] },
+  research:   { q: 'WHY DOES THE CURE MATTER?',        a: ['BEATS HEART DISEASE', 'IMPROVES THE WIFI', 'SHORTENS MEETINGS'] }
+};
 
 LEVEL_DEFS.boardroom = {
   worldW: G.W,
@@ -28,7 +28,7 @@ LEVEL_DEFS.boardroom = {
   ground: 'ground_board',
   clueName: 'APPROVED PAPER',
   endLines: function (s) {
-    return ['APPROVED!', 'ALL SEVEN ITEMS PASS', 'UNANIMOUSLY', 'MEETING ADJOURNED', '',
+    return ['APPROVED!', 'ALL SEVEN SECTIONS PASS UNANIMOUSLY', 'MEETING ADJOURNED. YOUR LEAVE STARTS NOW.', '',
       { t: 'NEW MESSAGE FROM THE CHIEF EXEC: "Brilliant. Love it. Could we have it as a one-pager by January?"', c: '#8ec8e8' }, '',
       'FINAL SCORE ' + String(State.score).padStart(6, '0'), { t: 'LOG OFF. HAPPY CHRISTMAS!', c: '#ffe24a' }];
   },
@@ -41,7 +41,7 @@ LEVEL_DEFS.boardroom = {
     LEVELS.slice(0, 7).forEach(function (l) { State.clues[l.id] = true; });
     B.meeting = LEVELS.slice(0, 7).map(function (l, k) {
       var name = (l.clue || 'ITEM').replace(' (PLACEHOLDER)', '');
-      return { k: k, name: name, label: BOARD_SLOT_LABELS[k], q: OBJECTIONS[k].q, answers: OBJECTIONS[k].a, done: false };
+      return { k: k, name: name, label: BOARD_SLOT_LABELS[l.id], q: OBJECTIONS[l.id].q, answers: OBJECTIONS[l.id].a, done: false };
     });
     B.meeting.forEach(function (m) { B.items.push({ kind: 'base', m: m }); });
 

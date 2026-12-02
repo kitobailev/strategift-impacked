@@ -1,4 +1,4 @@
-// Level 4: Health. A hospital corridor. Gather three draft strategy sections and put them in order on the whiteboard
+// Level 6: Health. A hospital corridor. Gather three draft strategy sections and put them in order on the whiteboard
 // to open the sign-off door. Wandering consultants keep rewriting the vision statement in red pen.
 // Clue-led: two wall posters say "WHY, then WHAT, then HOW"; each section card starts with WHY / WHAT / HOW.
 var HEALTH_CARDS = [

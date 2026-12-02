@@ -11,6 +11,7 @@ class BootScene extends Phaser.Scene {
     makeArchiveTextures(this, makeOfficeTextures.interior);
     makeBoardroomTextures(this, makeOfficeTextures.interior);
     makeRoomTextures(this);
+    makeEggTextures(this);
     this.scene.start('Title');
   }
 }

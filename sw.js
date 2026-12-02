@@ -2,7 +2,7 @@
 // loads with no signal. Strategy: network first (so updates always arrive when online), cache as the fallback.
 // Only registers on https:// or localhost?sw=1 (see index.html).
 // Phaser and the font are bundled in lib/, so everything is same-origin.
-var CACHE = 'strategift-v2';
+var CACHE = 'strategift-v3';
 
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {

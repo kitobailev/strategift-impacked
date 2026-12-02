@@ -1,4 +1,4 @@
-// Level 6: Technology. You're the information-security tester writing a phishing email to catch someone out (a training
+// Level 2: Technology. You're the information-security tester writing a phishing email to catch someone out (a training
 // exercise!). Four stations around the office each hold an intel board and three options: sender, subject, reason to click,
 // link. The intel board tells you what's believable here. Wrong picks are flagged by the spam filters (who attack).
 // Boss: the Executive Group, hard to fool because they've just done their awareness training. Each wrong pick makes them
@@ -32,10 +32,11 @@ LEVEL_DEFS.technology = {
     // the open-plan floor: racks and dual-monitor desks along the back wall, server boxes to hop over
     var types = ['rack', 'techdesk', 'rack', 'techdesk', 'techdesk'], k = 0;
     for (i = 150; i < 3500; i += 205) {
-      if (TECH_STATIONS.some(function (st) { return Math.abs(st.x - i) < 115; })) continue;
+      if (TECH_STATIONS.some(function (st) { return Math.abs(st.x - i) < 115; }) || Math.abs(i - 2760) < 110) continue;
       var key = types[k++ % types.length];
       s.add.image(i, G.LANE_TOP + 4, key).setOrigin(0.5, 1).setDepth(G.LANE_TOP + 4);
     }
+    Eggs.aiSlop(s, 2760);                                                    // the AI strategy bot's screen
     [[430, 176], [1120, 196], [1190, 160], [1950, 186], [2750, 164], [2780, 194], [3400, 178]].forEach(function (c) { s.addBox(c[0], c[1], 's', null, { tex: 'servercab', w: 28, h: 18 }); });
 
     // four stations: intel board on the wall, three pads on the floor
@@ -69,7 +70,8 @@ LEVEL_DEFS.technology = {
   hud: function (s, g) {
     var T = s.tech, pad = this.padUnder(s), lines = ['DRAFT PHISHING EMAIL'];
     T.stations.forEach(function (st) { lines.push(st.def.field + ': ' + (st.done ? st.chosen : '...')); });
-    var fight = !!(s.enc && s.enc.id === 'EX');                          // clear the draft panel off the screen during the boss fight
+    var fight = !!(s.enc && s.enc.id === 'EX')                           // clear the draft panel off the screen during the boss fight
+      || Math.abs(s.player.x - 2800) < 110;                               // ...and while walking past the AI bot's screen, so it can be read
     if (!fight) g.fillStyle(0x1a1020).fillRect(160, 30, 200, 58).fillStyle(0xdfe8f4).fillRect(162, 32, 196, 54).fillStyle(0x3a6fd8).fillRect(162, 32, 196, 11);
     T.email.setText(lines.join('\n')).setPosition(166, 33).setColor('#0e1220').setVisible(!fight);
     T.hint.setText(pad && !pad.station.done ? 'ATTACK TO PICK: ' + pad.text : '').setVisible(!!pad && !T.stations[pad.station].done && Math.floor(s.clock * 3) % 3 !== 0);
@@ -112,7 +114,7 @@ LEVEL_DEFS.technology = {
   mkExec: function (Cls, tex, name, taunt) {
     return function (s, x, y, enc) {
       var T = s.tech;
-      if (T.execHp === undefined) T.execHp = 5 + Math.min(2, T.wrong);
+      if (T.execHp === undefined) T.execHp = 3 + Math.min(2, T.wrong);     // level 2 now, so they go down quicker
       var e = new Cls(s, x, y, { enc: enc, hp: T.execHp, tex: tex, name: name, taunt: taunt }); e.maxHp = T.execHp; T.execs.push(e);
       if (!T.group) {
         T.group = {

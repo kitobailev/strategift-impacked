@@ -4,7 +4,7 @@
 class Dashboard {
   constructor(scene, x, y, opt) {
     this.s = scene; this.x = x; this.y = y; this.z = 0; this.alive = true; this.rw = 20; this.removed = false; this.enc = (opt && opt.enc) || null;
-    this.name = 'THE DASHBOARD'; this.maxHp = 16; this.hp = this.maxHp; this.loaded = false; this.phase = 1; this.face = -1;
+    this.name = 'THE DASHBOARD'; this.maxHp = 12; this.hp = this.maxHp; this.loaded = false; this.phase = 1; this.face = -1;
     this.state = 'enter'; this.t = 0; this.cool = 1.8; this.clock = 0; this.flash = 0; this.shake = 0; this.targetX = x - 90; this.fired = false; this.hasHit = false;
     this.shadow = scene.add.image(x, y, 'shadow').setDepth(-40).setScale(1.8, 1.3);
     this.body = scene.add.image(x, y, 'dash_body').setOrigin(0.5, 1).setDepth(y);

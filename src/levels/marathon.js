@@ -1,4 +1,4 @@
-// Level 2: Marketing & Fundraising. The Santa Dash: a full 26.2-mile marathon (one marker per mile).
+// Level 4: Marketing & Fundraising. The Santa Dash: a full 26.2-mile marathon (one marker per mile).
 // Fundraising, kept simple: the crowd chips in at every mile, and at each of three sponsor points you hand over the
 // one sponsor card you're carrying by standing on the right donor-type mat and pressing attack. You can't pass a
 // sponsor point until its card is in. Cross the line at 26.2, then beat the photographer, who drops the clue.

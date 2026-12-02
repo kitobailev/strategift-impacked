@@ -1,4 +1,4 @@
-// Level 1: Retail. A scrolling high street of (a lot of) shops. No puzzle: jump flat-pack boxes, shove door-blockers,
+// Level 5: Retail. A scrolling high street of (a lot of) shops. No puzzle: jump flat-pack boxes, shove door-blockers,
 // then beat the rogue Christmas tree in the car park.
 var SHOP_NAMES = {
   furn:   ['SOFA GOOD', 'FLATPACKS', 'CHAIR-ITY', 'BED HEADS', 'LOUNGERS', 'DESK-TOP'],

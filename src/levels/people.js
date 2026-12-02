@@ -1,4 +1,4 @@
-// Level 5: People (Pod). An HR office and a clunky self-service portal for submitting a holiday request.
+// Level 1: People (Pod). The opening level, so the fights are light. An HR office and a clunky self-service portal for submitting a holiday request.
 // Puzzle: the portal's six floor buttons must be clicked in the right order. Sticky notes around the office give the order.
 // Any wrong click sends you back to the start ("PLEASE TRY AGAIN"). Mini-boss: a dashboard that won't load until you've
 // used RESET PASSWORD. Stuck for a while? A colleague offers a hint ("Have you tried the other browser?").
@@ -37,6 +37,7 @@ LEVEL_DEFS.people = {
       { x: 2130, lines: ['PICK DATES', 'BEFORE YOU', 'SUBMIT!'] }
     ];
     notes.forEach(function (n) { LevelKit.board(s, n.x, 130, n.lines, 'noticeboard', ['#a85c14', '#1a1020', '#1a1020']); });
+    Eggs.workday(s, 1865);                                                    // an advert on the wall
 
     // the portal: a kiosk, and six floor buttons you stand on and click (shuffled each run)
     var kx = PORTAL_X;
@@ -107,9 +108,9 @@ LEVEL_DEFS.people = {
     // progressive hints when you've been stuck at the portal for a while (not while you're busy fighting the dashboard)
     if (!R.solved && ((s.enc && s.enc.id === 'PB') || (R.dash && !R.dash.alive)) && !this.fighting(s)) {
       var idle = s.clock - R.last;
-      if (idle > 30 && R.hinted < 1) { R.hinted = 1; LevelKit.say(s, 'c', R.npc.x, R.npc.y - 50, 'HAVE YOU TRIED THE OTHER BROWSER?', 3500); }
-      else if (idle > 60 && R.hinted < 2) { R.hinted = 2; LevelKit.say(s, 'c', R.npc.x, R.npc.y - 50, 'THE STICKY NOTES SAY IT ALL.', 3500); }
-      else if (idle > 90 && R.hinted < 3) { R.hinted = 3; LevelKit.say(s, 'c', R.npc.x, R.npc.y - 50, "OK OK. I'LL MAKE THE NEXT BUTTON GLOW.", 3500); }
+      if (idle > 20 && R.hinted < 1) { R.hinted = 1; LevelKit.say(s, 'c', R.npc.x, R.npc.y - 50, 'HAVE YOU TRIED THE OTHER BROWSER?', 3500); }
+      else if (idle > 40 && R.hinted < 2) { R.hinted = 2; LevelKit.say(s, 'c', R.npc.x, R.npc.y - 50, 'THE STICKY NOTES SAY IT ALL.', 3500); }
+      else if (idle > 60 && R.hinted < 3) { R.hinted = 3; LevelKit.say(s, 'c', R.npc.x, R.npc.y - 50, "OK OK. I'LL MAKE THE NEXT BUTTON GLOW.", 3500); }
     }
     // the printout appears once the form is in AND the dashboard is down
     var dashDown = !R.dash || !R.dash.alive;
@@ -124,9 +125,9 @@ LEVEL_DEFS.people = {
     var A = function (side, y) { return { type: 'hr', side: side, y: y }; };
     return [
       { id: 'P1', x: 400,  waves: [[A('R', 176)], [A('R', 160), A('R', 192)]] },
-      { id: 'P2', x: 960,  waves: [[A('L', 170), A('R', 190)], [A('R', 160), A('R', 185), A('L', 175)]] },
-      { id: 'P3', x: 1520, waves: [[A('R', 165), A('R', 190)], [A('L', 178), A('R', 170), A('R', 195)]] },
-      { id: 'P4', x: 2000, waves: [[A('R', 170), A('L', 190), A('R', 180)]] },
+      { id: 'P2', x: 960,  waves: [[A('L', 170), A('R', 190)], [A('R', 175)]] },
+      { id: 'P3', x: 1520, waves: [[A('R', 165), A('R', 190)], [A('L', 178), A('R', 170)]] },
+      { id: 'P4', x: 2000, waves: [[A('R', 170), A('L', 190)]] },
       {
         id: 'PB', x: 2390, lockAt: ARENA_LOCK, name: 'THE DASHBOARD',
         onStart: function (s) { s.hr.last = s.clock; s.hr.hinted = 0; s.popText(PORTAL_X, 140, 'THE DASHBOARD IS LOADING...'); },

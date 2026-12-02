@@ -1,4 +1,4 @@
-// Level 3: Research. A lab of clipboard-wielding scientists who keep asking for the confidence interval.
+// Level 7: Research. A lab of clipboard-wielding scientists who keep asking for the confidence interval.
 // Puzzle (clue-led, fair): three LAB NOTES on the walls give the formula, the mean and the standard error.
 // Work out the 95% confidence interval (mean +/- 2 x SE) and stand on the matching answer pad at the ethics committee.
 // Numbers are randomised each run. Reward: the statistical significance badge.
@@ -36,10 +36,11 @@ LEVEL_DEFS.research = {
     // benches, microscopes and fridges along the back wall
     var types = ['bench1', 'bench2', 'fridge', 'bench1', 'bench2'], k = 0;
     for (i = 170; i < 3300; i += 215) {
-      if (L.boards.some(function (b) { return Math.abs(b.x - i) < 110; })) continue;
+      if (L.boards.some(function (b) { return Math.abs(b.x - i) < 110; }) || Math.abs(i - 1110) < 120) continue;
       var key = types[k++ % types.length];
       s.add.image(i, G.LANE_TOP + 4, key).setOrigin(0.5, 1).setDepth(G.LANE_TOP + 4);
     }
+    Eggs.mri(s, 1060);                                                       // the MRI suite
     // crates to jump
     s.addBox(520, 176, 's'); [162, 182, 202].forEach(function (y) { s.addBox(1350, y, 's'); }); s.addBox(2100, 172, 't'); s.addBox(2330, 194, 's'); s.addBox(3000, 168, 's'); s.addBox(3020, 196, 's');
 
